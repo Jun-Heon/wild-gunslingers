@@ -5,80 +5,102 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>황야의 총잡이들</title>
 <meta name="claude:search" content="서부 테마의 숨겨진 역할 카드 결투 게임으로, 혼자서 컴퓨터 플레이어 3~6명과 대전합니다. 보안관, 부관, 무법자, 배신자 역할과 거리·사거리, 사격과 엄폐 카드로 진행되며 원형 테이블에 모래색 카드가 놓인 화면입니다. 히든 롤 서부극 카드게임 장르입니다.">
+<link rel="stylesheet" href="fonts.css">
 <style>
-:root{--ink:#2b1a0c;--sand:#ecd6a6;--red:#a8321e;--gold:#e0a82e;--green:#4f8a2e;--brown:#6b4423}
-*{box-sizing:border-box}
-body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;background:radial-gradient(circle at 50% 25%,#5e3d20,#1a1009);color:var(--sand);min-height:100vh}
-button{font-family:inherit;cursor:pointer;border:2px solid var(--brown);background:linear-gradient(#c98f45,#8f5a26);color:#fff8e6;padding:7px 14px;border-radius:8px;font-weight:bold;font-size:14px;text-shadow:0 1px 0 #0006}
-button:hover{filter:brightness(1.12)}
-select{font-family:inherit;padding:4px;border-radius:6px;border:2px solid var(--brown);background:#f3e2bd}
-header{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#0006;border-bottom:2px solid var(--brown);flex-wrap:wrap}
-header h1{font-size:20px;margin:0;color:var(--gold);letter-spacing:2px;flex:1;white-space:nowrap}
-#main{display:grid;grid-template-columns:1fr 300px;gap:10px;padding:10px;max-width:1300px;margin:0 auto}
-#table{position:relative;height:540px;border-radius:50%/46%;background:radial-gradient(ellipse at center,#d2aa6d 0%,#b08348 60%,#7f582b 100%);border:12px solid #4a2e16;box-shadow:inset 0 0 50px #0009,0 8px 30px #000a}
-.seat{position:absolute;width:168px;transform:translate(-50%,-50%);background:#f3e2bdf2;color:var(--ink);border:3px solid var(--brown);border-radius:10px;padding:5px 8px;font-size:12px;box-shadow:0 3px 8px #0007;transition:box-shadow .2s,opacity .2s}
-.seat.current{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold),0 0 22px var(--gold)}
-.seat.dead{filter:grayscale(1);opacity:.5}
-.seat.me{background:#fff4da}
-.seat.targetable{cursor:pointer;border-color:var(--red);animation:pulse 1s infinite}
+:root{--ink:#2b1a0c;--sand:#f0d9a0;--red:#c8382a;--gold:#f2b632;--green:#5aa832;--brown:#5c3a1e;--dk:#1c1009;--paper:#f6e7c1;--paper2:#e3c88c}
+*{box-sizing:border-box;min-width:0}
+html{image-rendering:pixelated}
+body{margin:0;font:12px/1.5 'Dot12',monospace;color:var(--sand);min-height:100vh;overflow-x:clip;background:linear-gradient(#2a1630 0 72px,#4a2238 72px 144px,#7a2f3a 144px 216px,#b0483a 216px 288px,#d8703a 288px 360px,#8a5228 360px) fixed;-webkit-font-smoothing:none}
+img{image-rendering:pixelated}
+.pe{height:1.25em;width:auto;vertical-align:-.25em}
+b,strong,h1,h2,h3,.nm,.cn{font-weight:bold}
+button{font:bold 12px/1 'Dot12',monospace;cursor:pointer;border:3px solid var(--dk);background:#d9822b;color:#fff3d0;padding:9px 14px;border-radius:0;box-shadow:inset -3px -3px 0 #8a4a14,inset 3px 3px 0 #f6b060,3px 3px 0 var(--dk)}
+button:hover{background:#e8962f}
+button:active{transform:translate(3px,3px);box-shadow:inset -3px -3px 0 #8a4a14,inset 3px 3px 0 #f6b060}
+select{font:12px 'Dot12',monospace;padding:4px;border:3px solid var(--dk);border-radius:0;background:var(--paper);color:var(--ink)}
+input[type=checkbox]{width:16px;height:16px;vertical-align:middle;accent-color:#d9822b}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--dk);border-bottom:3px solid #8a5228;flex-wrap:wrap}
+header h1{font-size:24px;line-height:1;margin:0;color:var(--gold);flex:1;white-space:nowrap;text-shadow:3px 3px 0 #7a2f1a}
+header label{color:var(--sand)}
+#main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;padding:12px;max-width:1300px;margin:0 auto}
+#table{position:relative;height:560px;background:repeating-linear-gradient(90deg,#8a5a2b 0 45px,#6e4520 45px 48px);border:6px solid var(--dk);box-shadow:inset 0 0 0 6px #4a2c12,inset 0 0 0 9px #a8743a,6px 6px 0 #0008;clip-path:polygon(0 18px,6px 18px,6px 6px,18px 6px,18px 0,calc(100% - 18px) 0,calc(100% - 18px) 6px,calc(100% - 6px) 6px,calc(100% - 6px) 18px,100% 18px,100% calc(100% - 18px),calc(100% - 6px) calc(100% - 18px),calc(100% - 6px) calc(100% - 6px),calc(100% - 18px) calc(100% - 6px),calc(100% - 18px) 100%,18px 100%,18px calc(100% - 6px),6px calc(100% - 6px),6px calc(100% - 18px),0 calc(100% - 18px))}
+.seat{position:absolute;width:184px;transform:translate(-50%,-50%);background:var(--paper);color:var(--ink);border:3px solid var(--dk);padding:5px;display:flex;gap:6px;box-shadow:inset -3px -3px 0 var(--paper2),4px 4px 0 #000a}
+.seat .pt{width:48px;height:48px;flex:none;background:#c9a868;border:2px solid var(--dk)}
+.seat .si{flex:1;min-width:0}
+.seat.current{background:#fff2c8;outline:3px solid var(--gold);outline-offset:0;box-shadow:inset -3px -3px 0 var(--paper2),0 0 0 6px var(--dk),4px 4px 0 6px #000a}
+.seat.dead{filter:grayscale(1) brightness(.8);opacity:.6}
+.seat.me .pt{background:#e8c84a}
+.seat.targetable{cursor:pointer;animation:blink .6s steps(2) infinite}
 .seat.outrange{opacity:.45}
-.seat.hit{animation:shake .45s}
-@keyframes pulse{50%{box-shadow:0 0 0 5px var(--red)}}
-@keyframes shake{20%{margin-left:-6px}40%{margin-left:6px}60%{margin-left:-4px}80%{margin-left:4px}}
-.seat .nm{font-weight:bold;font-size:14px}
-.role{float:right;font-size:11px;padding:1px 6px;border-radius:6px;background:#0002;font-weight:bold}
+.seat.hit{animation:shake .4s steps(4)}
+@keyframes blink{50%{outline:4px solid var(--red);background:#ffd9c8}}
+@keyframes shake{25%{margin-left:-6px}50%{margin-left:6px}75%{margin-left:-3px}}
+.seat .nm{font-size:12px;overflow-wrap:anywhere}
+.role{float:right;padding:0 4px;background:#0002;font-weight:bold;margin-left:2px}
 .role.sheriff{background:var(--gold);color:#3a2200}
 .role.deputy{background:#3f74ad;color:#fff}
 .role.outlaw{background:var(--red);color:#fff}
 .role.renegade{background:#6a3d8f;color:#fff}
-.seat .ch{font-size:11px;color:#6b4423;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hp{color:var(--red);font-size:14px;letter-spacing:1px}
-.eqs span{display:inline-block;background:#6b442330;border-radius:4px;padding:0 4px;margin:1px;font-size:11px}
+.seat .ch{display:none}
+.hp{color:var(--red);letter-spacing:1px;line-height:1.2}
+.eqs span{display:inline-block;background:#5c3a1e30;padding:0 3px;margin:1px 1px 0 0}
 .eqs .bad{background:var(--red);color:#fff}
-.meta{font-size:11px;color:#5a3d22}
-#center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:#3a2410;font-weight:bold}
-.pile{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:72px;height:98px;border-radius:8px;margin:4px;vertical-align:middle;font-size:12px}
-.pile.deck{background:repeating-linear-gradient(45deg,#7a3b12,#7a3b12 6px,#8f4a1c 6px,#8f4a1c 12px);color:#f3e2bd;border:3px solid #f3e2bd}
-.pile.disc{background:#fbf0d6;border:2px solid #7a5428}
-#handArea{grid-column:1/-1}
+.meta{color:#6b4423}
+#center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:var(--sand);font-weight:bold;text-shadow:2px 2px 0 var(--dk)}
+.pile{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:72px;height:96px;margin:4px;vertical-align:middle;border:3px solid var(--dk);box-shadow:4px 4px 0 #0008;text-shadow:none}
+.pile.deck{background:repeating-linear-gradient(45deg,#7a2f1a 0 6px,#9a4020 6px 12px);color:var(--sand);box-shadow:inset 0 0 0 3px var(--sand),4px 4px 0 #0008}
+.pile.disc{background:var(--paper);color:var(--ink)}
+.pile .pe{height:24px}
+#handArea{grid-column:1/-1;background:#1c1009d0;border:3px solid #8a5228;padding:8px 10px}
 #bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:40px}
-#msg{flex:1;color:var(--gold);font-weight:bold;font-size:15px}
-#hand{display:flex;gap:6px;overflow-x:auto;padding:14px 2px 8px;min-height:160px}
-.card{flex:0 0 112px;height:142px;background:linear-gradient(#fbf0d6,#ead1a0);color:var(--ink);border:2px solid #7a5428;border-radius:10px;padding:6px;font-size:11px;position:relative;transition:transform .15s;display:flex;flex-direction:column}
-.card .ic{font-size:26px;text-align:center;line-height:1.2}
-.card .cn{font-weight:bold;font-size:14px;text-align:center}
-.card .cd{flex:1;margin-top:3px;line-height:1.25}
-.card .su{position:absolute;top:4px;right:6px;font-size:11px;font-weight:bold}
+#msg{flex:1;color:var(--gold);font-weight:bold}
+#hand{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 8px;min-height:176px}
+.card{flex:0 0 120px;height:156px;background:var(--paper);color:var(--ink);border:3px solid var(--dk);padding:5px;position:relative;display:flex;flex-direction:column;box-shadow:inset -3px -3px 0 var(--paper2),inset 3px 3px 0 #fff8e0,4px 4px 0 #000a}
+.card .ic{text-align:center;height:34px}
+.card .ic .pe{height:32px;vertical-align:top}
+.card .cn{text-align:center;background:var(--dk);color:var(--gold);margin:2px -5px 0;padding:1px 0}
+.card .cd{flex:1;margin-top:4px;line-height:1.35}
+.card .su{position:absolute;top:3px;left:5px;font-weight:bold}
 .card .su.red{color:var(--red)}
-.card.eqc{background:linear-gradient(#e7eed3,#c6d29f)}
-.card.badc{background:linear-gradient(#f3d6c8,#dca58a)}
-.card.playable{cursor:pointer;border-color:var(--green);box-shadow:0 0 0 2px var(--green)}
-.card.playable:hover,.card.disc-mode:hover{transform:translateY(-8px)}
-.card.disc-mode{cursor:pointer;border-color:var(--red)}
-.card.sel{transform:translateY(-12px);box-shadow:0 0 0 3px var(--gold)}
-.card.dim{opacity:.6}
-#side{display:flex;flex-direction:column;gap:8px;height:540px}
-#myinfo{background:#0006;border:2px solid var(--brown);border-radius:8px;padding:8px;font-size:12px;line-height:1.5}
+.card.eqc{background:#dfe8c4;box-shadow:inset -3px -3px 0 #b8c690,inset 3px 3px 0 #f4f8e4,4px 4px 0 #000a}
+.card.badc{background:#f0cdb8;box-shadow:inset -3px -3px 0 #d09a7a,inset 3px 3px 0 #fde8dc,4px 4px 0 #000a}
+.card.playable{cursor:pointer;outline:3px solid var(--green)}
+.card.playable:hover,.card.disc-mode:hover{transform:translateY(-9px)}
+.card.disc-mode{cursor:pointer;outline:3px solid var(--red)}
+.card.sel{transform:translateY(-12px);outline:3px solid var(--gold)}
+.card.dim{opacity:.55}
+#side{display:flex;flex-direction:column;gap:12px;height:560px}
+#myinfo,#log{background:#1c1009e8;border:3px solid #8a5228;padding:8px;box-shadow:4px 4px 0 #0008}
+#myinfo{line-height:1.6}
 #myinfo b{color:var(--gold)}
-#log{flex:1;overflow-y:auto;background:#0006;border:2px solid var(--brown);border-radius:8px;padding:8px;font-size:12px;line-height:1.5}
-#log .t{color:var(--gold);font-weight:bold;margin-top:5px}
+#myinfo .pt{float:left;width:48px;height:48px;margin:0 8px 4px 0;border:2px solid var(--gold);background:#c9a868}
+#log{flex:1;overflow-y:auto;line-height:1.5}
+#log .t{color:var(--gold);font-weight:bold;margin-top:6px}
 #log .d{color:#ff9a7a}
-#log .k{color:#ff5a4a;font-weight:bold}
-#log .g{color:#9fd67a}
-.overlay{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:50;padding:12px}
-.box{background:linear-gradient(#f6e6c3,#e2c590);color:var(--ink);border:4px solid var(--brown);border-radius:14px;padding:20px;max-width:600px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 10px 40px #000}
-.box h2{margin-top:0;color:#7a3b12}
-.box .opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.box label{display:block;margin:8px 0}
-.box table{border-collapse:collapse;width:100%;font-size:13px}
-.box td,.box th{border-bottom:1px solid #6b442355;padding:4px;text-align:left}
+#log .k{color:#ff6a5a;font-weight:bold}
+#log .g{color:#a8e07a}
+.overlay{position:fixed;inset:0;background:#1c1009c8;display:flex;align-items:center;justify-content:center;z-index:50;padding:12px}
+.box{background:var(--paper);color:var(--ink);border:4px solid var(--dk);padding:20px;max-width:620px;width:100%;max-height:90vh;overflow:auto;box-shadow:inset -4px -4px 0 var(--paper2),inset 4px 4px 0 #fff8e0,8px 8px 0 #000a}
+.box h2{margin:0 0 10px;font-size:24px;line-height:1.1;color:#7a2f1a}
+.box h3{font-size:12px;color:#7a2f1a;margin:14px 0 6px}
+.box .opts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.box label{display:block;margin:10px 0}
+.box table{border-collapse:collapse;width:100%}
+.box td,.box th{border-bottom:2px solid #5c3a1e40;padding:4px;text-align:left;vertical-align:middle}
+.box td .pt{width:32px;height:32px;vertical-align:middle;margin-right:4px}
+.poster{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;background:#8a5228;border:3px solid var(--dk);padding:8px;margin:0 0 12px;background:linear-gradient(#d8703a 0 33%,#e9a94b 33% 55%,#c98a4a 55%)}
+.poster img{width:40px;height:40px}
 .hidden{display:none!important}
-@media (max-width:950px){#main{grid-template-columns:1fr}#side{height:260px}}
+@media (prefers-reduced-motion:reduce){.seat.targetable,.seat.hit{animation:none}}
+@media (max-width:950px){#main{grid-template-columns:minmax(0,1fr)}#side{height:280px}}
 @media (max-width:720px){
- #table{height:auto;border-radius:16px;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;border-width:6px}
+ #table{height:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:14px;clip-path:none}
  .seat{position:static;transform:none;width:auto}
+ .seat .pt{width:32px;height:32px}
+ header h1{flex-basis:100%}
+ #main{padding:8px}
  #center{position:static;transform:none;grid-column:1/-1;order:-1}
- .card{flex-basis:100px;height:136px}
+ .card{flex-basis:108px}
 }
 </style>
 </head>
@@ -104,6 +126,7 @@ header h1{font-size:20px;margin:0;color:var(--gold);letter-spacing:2px;flex:1;wh
 <div id="startOv" class="overlay">
   <div class="box">
     <h2>🤠 황야의 총잡이들</h2>
+    <div class="poster" id="poster"></div>
     <p>숨겨진 역할을 가진 총잡이들이 모래 먼지 날리는 마을에서 맞붙습니다. 누가 아군이고 누가 적인지, 행동을 보고 추리하세요!</p>
     <label>인원 <select id="optN"><option>4</option><option selected>5</option><option>6</option><option>7</option></select> 명 (나 + 컴퓨터)</label>
     <label>컴퓨터 난이도 <select id="optDiff"><option value="easy">쉬움</option><option value="normal" selected>보통</option></select></label>
@@ -115,6 +138,7 @@ header h1{font-size:20px;margin:0;color:var(--gold);letter-spacing:2px;flex:1;wh
 <div id="helpOv" class="overlay hidden"><div class="box" id="helpBox"></div></div>
 <div id="endOv" class="overlay hidden"><div class="box" id="endBox"></div></div>
 
+<script src="pixeltext.js"></script>
 <script id="game">
 "use strict";
 const HEADLESS = typeof document === 'undefined';
@@ -124,14 +148,14 @@ const RANKS=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 // ===== 카드 데이터 =====
 const DEF={
   shot:{name:'사격',icon:'🔫',count:22,desc:'사거리 안의 1명을 쏜다. 턴당 1번.'},
-  cover:{name:'엄폐',icon:'🪨',count:12,desc:'사격 1발을 막는다. (공격받을 때 사용)'},
+  cover:{name:'엄폐',icon:'🧱',count:12,desc:'사격 1발을 막는다. (공격받을 때 사용)'},
   canteen:{name:'수통',icon:'🥤',count:6,desc:'체력 1 회복. 쓰러질 때 자동으로 사용됨.'},
   fiesta:{name:'축제',icon:'🎉',count:1,desc:'살아있는 모두 체력 1 회복.'},
   spray:{name:'난사',icon:'💥',count:1,desc:'다른 모두는 엄폐하지 못하면 피해 1.'},
   storm:{name:'모래폭풍',icon:'🌪️',count:2,desc:'다른 모두는 사격 1장을 버리지 못하면 피해 1.'},
   duel:{name:'결투',icon:'⚔️',count:3,desc:'대상부터 번갈아 사격을 버린다. 못 버린 쪽이 피해 1.'},
   pickpocket:{name:'소매치기',icon:'🖐️',count:4,desc:'거리 1 이내 1명의 카드 1장을 빼앗는다.'},
-  disarm:{name:'무장해제',icon:'🪃',count:4,desc:'아무나 1명의 카드 1장을 버리게 한다.'},
+  disarm:{name:'무장해제',icon:'💫',count:4,desc:'아무나 1명의 카드 1장을 버리게 한다.'},
   supply:{name:'보급',icon:'📦',count:2,desc:'카드 2장을 뽑는다.'},
   goldrush:{name:'금광 발견',icon:'💰',count:1,desc:'카드 3장을 뽑는다.'},
   derringer:{name:'데린저',icon:'🔫',count:2,eq:'weapon',range:1,desc:'무기 · 사거리 1. 사격을 제한 없이 사용.'},
@@ -179,7 +203,7 @@ async function wait(ms){const g=G;if(ms>0)await sleep(ms);else await null;if(g!=
 function cn(c){return DEF[c.k].name;}
 function sc(c){return `${c.suit}${RANKS[c.rank]}`;}
 function isRed(c){return c.suit==='♥'||c.suit==='♦';}
-function log(text,cls=''){G.log.push({text,cls});if(G.log.length>250)G.log.shift();if(!HEADLESS)renderLog();}
+function log(text,cls=''){G.log.push({text,cls});if(G.log.length>250)G.log.shift();if(!HEADLESS)appendLog({text,cls});}
 const alive=()=>G.players.filter(p=>p.alive);
 const others=p=>alive().filter(t=>t!==p);
 function nextAlive(p){const n=G.players.length;for(let k=1;k<=n;k++){const q=G.players[(p.id+k)%n];if(q.alive)return q;}return p;}
@@ -313,8 +337,8 @@ async function tryDodge(t,needed,src){
   if(rem>0){
     const covers=t.hand.filter(c=>c.k==='cover');
     if(covers.length>=rem){
-      const use=t.isHuman?await ask('🔫 총알이 날아온다!',`${src.name}의 공격입니다. 엄폐 ${rem}장으로 막을까요? (보유 ${covers.length}장)`,[['🪨 막는다',true],['💢 그냥 맞는다',false]]):true;
-      if(use){covers.slice(0,rem).forEach(c=>removeFromHand(t,c));got=needed;log(`🪨 ${t.name}: 엄폐${rem>1?` ${rem}장`:''}!`);}
+      const use=t.isHuman?await ask('🔫 총알이 날아온다!',`${src.name}의 공격입니다. 엄폐 ${rem}장으로 막을까요? (보유 ${covers.length}장)`,[['🧱 막는다',true],['💢 그냥 맞는다',false]]):true;
+      if(use){covers.slice(0,rem).forEach(c=>removeFromHand(t,c));got=needed;log(`🧱 ${t.name}: 엄폐${rem>1?` ${rem}장`:''}!`);}
     }else if(t.isHuman&&rem>0)log(`${t.name}: 막을 엄폐가 부족합니다…`);
   }
   if(got>=needed){if(t.char.id==='lia'){drawCards(t,1);log(`${t.name}: [사막여우] 1장을 뽑습니다.`,'g');}return true;}
@@ -386,7 +410,7 @@ async function playCard(p,c,t){
       const got=takeFrom(t,v);
       const shown=(v!=='hand'||p.isHuman||t.isHuman)?cn(got):'손패 1장';
       if(c.k==='pickpocket'){p.hand.push(got);log(`🖐️ ${p.name}: ${t.name}의 ${shown}을(를) 빼앗음`);}
-      else{G.discard.push(got);log(`🪃 ${t.name}: ${shown}을(를) 버림`);}
+      else{G.discard.push(got);log(`💫 ${t.name}: ${shown}을(를) 버림`);}
       break;}
     case 'jail':t.jail=c;break;
     case 'keg':p.keg=c;break;
@@ -444,7 +468,7 @@ function endGame(w){
   const me=G.players.find(p=>p.isHuman);
   let res='';
   if(me){const team=me.role==='sheriff'||me.role==='deputy'?'law':me.role;res=w===team?'<h3>🏆 당신의 승리!</h3>':'<h3>😵 패배…</h3>';}
-  const rows=G.players.map(p=>`<tr><td>${p.name}</td><td>${p.char.name}</td><td>${ROLE_NAME[p.role]}</td><td>${p.alive?'생존 ('+p.hp+')':'☠️'}</td></tr>`).join('');
+  const rows=G.players.map(p=>`<tr><td>${ptImg(p)}${p.name}</td><td>${p.char.name}</td><td>${ROLE_NAME[p.role]}</td><td>${p.alive?'생존 ('+p.hp+')':'☠️'}</td></tr>`).join('');
   $('#endBox').innerHTML=`<h2>${WIN_TEXT[w]}</h2>${res}<table><tr><th>플레이어</th><th>캐릭터</th><th>역할</th><th>상태</th></tr>${rows}</table><div class="opts"><button id="againBtn">🔁 다시 하기</button><button id="viewBtn">테이블 보기</button></div>`;
   $('#againBtn').onclick=showStart;$('#viewBtn').onclick=()=>$('#endOv').classList.add('hidden');
   $('#endOv').classList.remove('hidden');
@@ -568,7 +592,7 @@ function cardHTML(c,cls=''){
 function renderTable(){
   const m=me(),n=G.players.length;
   const top=G.discard[G.discard.length-1];
-  let html=`<div id="center"><div class="pile deck">덱<br>${G.deck.length}장</div><div class="pile disc">${top?`<span style="font-size:24px">${DEF[top.k].icon}</span>${cn(top)}<br>${sc(top)}`:'버린 더미'}</div><div>라운드 ${G.round}</div></div>`;
+  let html=`<div id="center"><div class="pile deck">덱<br>${G.deck.length}장</div><div class="pile disc">${top?`<span>${DEF[top.k].icon}</span>${cn(top)}<br>${sc(top)}`:'버린 더미'}</div><div>라운드 ${G.round}</div></div>`;
   G.players.forEach((p,i)=>{
     const a=(90+i*360/n)*Math.PI/180,x=50+40*Math.cos(a),y=50+38*Math.sin(a);
     const showRole=p.role==='sheriff'||!p.alive||p.isHuman||G.over||G.opts.watch;
@@ -579,11 +603,11 @@ function renderTable(){
     const eq=Object.values(p.eq).map(c=>`<span title="${DEF[c.k].desc}">${DEF[c.k].icon}${cn(c)}${DEF[c.k].range?'('+DEF[c.k].range+')':''}</span>`).join('')+(p.jail?'<span class="bad">⛓️감옥</span>':'')+(p.keg?'<span class="bad">🛢️화약통</span>':'');
     const hp=p.alive?'❤'.repeat(Math.max(0,p.hp))+'♡'.repeat(Math.max(0,p.maxHp-p.hp)):'☠️';
     const dTxt=m&&m.alive&&p!==m&&p.alive?` · 거리 ${dist(m,p)}`:'';
-    html+=`<div class="${cls.join(' ')}" data-pid="${p.id}" style="left:${x}%;top:${y}%" title="${p.char.name}: ${p.char.ab}">
-      <span class="role ${showRole?p.role:''}">${showRole?ROLE_NAME[p.role]:'❓'}</span>
-      <div class="nm">${p.name}</div><div class="ch">${p.isHuman?p.char.name+' · ':''}${p.char.ab}</div>
+    html+=`<div class="${cls.join(' ')}" data-pid="${p.id}" style="left:${x}%;top:${y}%" title="${p.char.name}: ${p.char.ab}">${ptImg(p)}<div class="si">
+      <span class="role ${showRole?p.role:''}">${showRole?ROLE_NAME[p.role]:'?'}</span>
+      <div class="nm">${p.name}</div>
       <div class="hp">${hp}</div><div class="eqs">${eq||'<span>장비 없음</span>'}</div>
-      <div class="meta">🂠 ${p.hand.length}장 · 사거리 ${range(p)}${dTxt}</div></div>`;
+      <div class="meta">손패 ${p.hand.length} · 사거리 ${range(p)}${dTxt}</div></div></div>`;
   });
   $('#table').innerHTML=html;
 }
@@ -614,18 +638,54 @@ function renderBar(){
 function renderInfo(){
   const m=me(),el=$('#myinfo');
   if(!m){el.innerHTML='<b>관전 모드</b><br>모든 역할이 공개되어 있습니다.';return;}
-  el.innerHTML=`<b>내 역할: ${ROLE_NAME[m.role]}</b><br>${ROLE_GOAL[m.role]}<br><b>${m.char.name}</b> (체력 ${m.maxHp}) — ${m.char.ab}<br>사거리 ${range(m)} · 사격 ${unlimited(m)?'무제한':(m.shotsUsed>=1?'사용함':'1회 가능')}`;
+  el.innerHTML=`${ptImg(m)}<b>내 역할: ${ROLE_NAME[m.role]}</b><br>${ROLE_GOAL[m.role]}<br><b>${m.char.name}</b> (체력 ${m.maxHp}) — ${m.char.ab}<br>사거리 ${range(m)} · 사격 ${unlimited(m)?'무제한':(m.shotsUsed>=1?'사용함':'1회 가능')}`;
 }
 function renderLog(){
   const el=$('#log');if(!el)return;
   el.innerHTML=G.log.map(l=>`<div class="${l.cls}">${l.text}</div>`).join('');
   el.scrollTop=el.scrollHeight;
 }
+function appendLog(l){
+  const el=$('#log');if(!el)return;
+  const d=document.createElement('div');d.className=l.cls;d.innerHTML=l.text;el.appendChild(d);
+  while(el.children.length>250)el.firstChild.remove();
+  el.scrollTop=el.scrollHeight;
+}
+// ===== 도트 초상화 (16x16, 코드로 그림) =====
+const PT_ROWS=['................','.....OOOOOO.....','....OHHHHHHO....','....OHHHHHHO....','..OOObbbbbbOOO..','.OHHHHHHHHHHHHO.','..OOOOOOOOOOOO..','...LOSSSSSSOL...','...LOSESSESOL...','...LOSSSSSSOL...','...LOSmmmmSOL...','....LOSSSSOL....','...OOCCSSCCOO...','..OCCVVCCVVCCO..','.OCCCVVCCVVCCCO.','.OCCCVVCCVVCCCO.'];
+const PT_PAL={
+  hanna:['#6b6b78','#c8382a','#f0c090','#e8c050','#4a6fa5','#8a8a98',0,1],
+  leo:['#2b2b2b','#c9a24a','#d9a066','#3a2210','#a03030','#2b2b2b',1,0],
+  kyle:['#c8b48a','#5a8a3a','#f0c090','#8a5a2a','#e0e0d0','#6a8a4a',0,0],
+  lucy:['#7a3a5a','#f2b632','#f3c9a0','#c0502a','#e8d8b0','#7a3a5a',0,1],
+  ben:['#3a3a3a','#ffffff','#e8b888','#d0d0d0','#f0f0f0','#3a3a3a',1,0],
+  gino:['#1e3a2a','#c8382a','#d9a066','#2a1a0a','#e8e0c8','#8a2a2a',1,0],
+  maya:['#5a2a1a','#e0a020','#b07848','#2a1a0a','#c8382a','#5a2a1a',0,1],
+  tom:['#a07a3a','#5a3a1a','#e0a878','#a05a2a','#4a5a8a','#7a5a3a',1,0],
+  bruno:['#4a2a1a','#8a1a1a','#c08850','#2a1a0a','#6a4a2a','#2a2a2a',1,0],
+  suzi:['#e0a0a0','#7a3a5a','#f3c9a0','#6a3a1a','#d0a0c0','#8a6a8a',0,1],
+  owen:['#2a2a3a','#6a6a7a','#d8c8b8','#5a5a5a','#2a2a3a','#4a4a5a',0,0],
+  claire:['#2a5a8a','#f2b632','#f0c090','#f2d070','#e8e0f0','#2a5a8a',0,1],
+  lia:['#c88a4a','#e05a2a','#c88a5a','#e05a2a','#e8c890','#a05a2a',0,1],
+};
+const ptCache={};
+function portrait(ch,star){
+  const key=ch.id+(star?'*':'');if(ptCache[key])return ptCache[key];
+  const [H,b,S,L,C,V,stache,long]=PT_PAL[ch.id];
+  const col={O:'#1c1009',H,b,S,E:'#1c1009',L:long?L:null,m:stache?L:'#a0402a',C,V,Y:'#f2d040'};
+  const rows=PT_ROWS.map(r=>r.split(''));
+  if(!stache)rows[10]='...LOSSmmSSOL...'.split('');
+  if(star){rows[13][5]='Y';rows[14][4]='Y';rows[14][5]='Y';rows[14][6]='Y';rows[15][5]='Y';}
+  const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');
+  rows.forEach((r,y)=>r.forEach((k,x)=>{const f=col[k];if(f){g.fillStyle=f;g.fillRect(x,y,1,1);}}));
+  return ptCache[key]=c.toDataURL();
+}
+function ptImg(p){return `<img class="pt" src="${portrait(p.char,p.role==='sheriff'&&(p.alive||G.over))}" alt="">`;}
 function flash(t){UI.flash=t;renderBar();clearTimeout(flash.tm);flash.tm=setTimeout(()=>{UI.flash=null;renderBar();},2200);}
 
 function helpHTML(){
   const cards=Object.values(DEF).map(d=>`<tr><td>${d.icon} ${d.name}</td><td>${d.count}</td><td>${d.desc}</td></tr>`).join('');
-  const chars=CHARS.map(c=>`<tr><td>${c.name}</td><td>${c.hp}</td><td>${c.ab}</td></tr>`).join('');
+  const chars=CHARS.map(c=>`<tr><td><img class="pt" src="${portrait(c)}" alt="">${c.name}</td><td>${c.hp}</td><td>${c.ab}</td></tr>`).join('');
   return `<h2>📜 규칙</h2>
   <p><b>역할</b>: 보안관만 공개되고 나머지는 숨겨집니다.<br>
   ⭐보안관·🛡부관: 무법자와 배신자를 모두 쓰러뜨리면 승리<br>💀무법자: 보안관을 쓰러뜨리면 승리<br>🐍배신자: 마지막 1인으로 살아남으면 승리 (보안관을 마지막에 쓰러뜨려야 함)</p>
@@ -635,7 +695,7 @@ function helpHTML(){
   <p><b>쓰러질 때</b>: 체력이 0이 되면 수통이 자동으로 쓰입니다 (2명 남았을 땐 불가). 역할이 공개되며, 무법자를 쓰러뜨리면 카드 3장 보상. 보안관이 부관을 쓰러뜨리면 손패와 장비를 모두 잃습니다.</p>
   <h3>카드</h3><table><tr><th>카드</th><th>장수</th><th>효과</th></tr>${cards}</table>
   <h3>캐릭터</h3><table><tr><th>이름</th><th>체력</th><th>능력</th></tr>${chars}</table>
-  <p style="font-size:12px">보안관은 체력 +1. 캐릭터 위에 마우스를 올리면 능력을 볼 수 있어요.</p>
+  <p>보안관은 체력 +1. 캐릭터 위에 마우스를 올리면 능력을 볼 수 있어요.</p>
   <div class="opts"><button id="helpClose">닫기</button></div>`;
 }
 function showStart(){$('#endOv').classList.add('hidden');$('#startOv').classList.remove('hidden');}
@@ -650,6 +710,7 @@ function startGame(){
   renderLog();render();gameLoop();
 }
 function init(){
+  $('#poster').innerHTML=CHARS.map(c=>`<img src="${portrait(c,c.id==='ben')}" alt="${c.name}" title="${c.name}">`).join('');
   $('#startBtn').onclick=startGame;
   $('#newBtn').onclick=showStart;
   $('#helpBtn').onclick=$('#helpBtn2').onclick=()=>{$('#helpBox').innerHTML=helpHTML();$('#helpClose').onclick=()=>$('#helpOv').classList.add('hidden');$('#helpOv').classList.remove('hidden');};
