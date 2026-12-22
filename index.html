@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>황야의 총잡이들</title>
+<meta name="claude:search" content="서부 테마의 숨겨진 역할 카드 결투 게임으로, 혼자서 컴퓨터 플레이어 3~6명과 대전합니다. 보안관, 부관, 무법자, 배신자 역할과 거리·사거리, 사격과 엄폐 카드로 진행되며 원형 테이블에 모래색 카드가 놓인 화면입니다. 히든 롤 서부극 카드게임 장르입니다.">
+<style>
+:root{--ink:#2b1a0c;--sand:#ecd6a6;--red:#a8321e;--gold:#e0a82e;--green:#4f8a2e;--brown:#6b4423}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;background:radial-gradient(circle at 50% 25%,#5e3d20,#1a1009);color:var(--sand);min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:2px solid var(--brown);background:linear-gradient(#c98f45,#8f5a26);color:#fff8e6;padding:7px 14px;border-radius:8px;font-weight:bold;font-size:14px;text-shadow:0 1px 0 #0006}
+button:hover{filter:brightness(1.12)}
+select{font-family:inherit;padding:4px;border-radius:6px;border:2px solid var(--brown);background:#f3e2bd}
+header{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#0006;border-bottom:2px solid var(--brown);flex-wrap:wrap}
+header h1{font-size:20px;margin:0;color:var(--gold);letter-spacing:2px;flex:1;white-space:nowrap}
+#main{display:grid;grid-template-columns:1fr 300px;gap:10px;padding:10px;max-width:1300px;margin:0 auto}
+#table{position:relative;height:540px;border-radius:50%/46%;background:radial-gradient(ellipse at center,#d2aa6d 0%,#b08348 60%,#7f582b 100%);border:12px solid #4a2e16;box-shadow:inset 0 0 50px #0009,0 8px 30px #000a}
+.seat{position:absolute;width:168px;transform:translate(-50%,-50%);background:#f3e2bdf2;color:var(--ink);border:3px solid var(--brown);border-radius:10px;padding:5px 8px;font-size:12px;box-shadow:0 3px 8px #0007;transition:box-shadow .2s,opacity .2s}
+.seat.current{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold),0 0 22px var(--gold)}
+.seat.dead{filter:grayscale(1);opacity:.5}
+.seat.me{background:#fff4da}
+.seat.targetable{cursor:pointer;border-color:var(--red);animation:pulse 1s infinite}
+.seat.outrange{opacity:.45}
+.seat.hit{animation:shake .45s}
+@keyframes pulse{50%{box-shadow:0 0 0 5px var(--red)}}
+@keyframes shake{20%{margin-left:-6px}40%{margin-left:6px}60%{margin-left:-4px}80%{margin-left:4px}}
+.seat .nm{font-weight:bold;font-size:14px}
+.role{float:right;font-size:11px;padding:1px 6px;border-radius:6px;background:#0002;font-weight:bold}
+.role.sheriff{background:var(--gold);color:#3a2200}
+.role.deputy{background:#3f74ad;color:#fff}
+.role.outlaw{background:var(--red);color:#fff}
+.role.renegade{background:#6a3d8f;color:#fff}
+.seat .ch{font-size:11px;color:#6b4423;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hp{color:var(--red);font-size:14px;letter-spacing:1px}
+.eqs span{display:inline-block;background:#6b442330;border-radius:4px;padding:0 4px;margin:1px;font-size:11px}
+.eqs .bad{background:var(--red);color:#fff}
+.meta{font-size:11px;color:#5a3d22}
+#center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:#3a2410;font-weight:bold}
+.pile{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:72px;height:98px;border-radius:8px;margin:4px;vertical-align:middle;font-size:12px}
+.pile.deck{background:repeating-linear-gradient(45deg,#7a3b12,#7a3b12 6px,#8f4a1c 6px,#8f4a1c 12px);color:#f3e2bd;border:3px solid #f3e2bd}
+.pile.disc{background:#fbf0d6;border:2px solid #7a5428}
+#handArea{grid-column:1/-1}
+#bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:40px}
+#msg{flex:1;color:var(--gold);font-weight:bold;font-size:15px}
+#hand{display:flex;gap:6px;overflow-x:auto;padding:14px 2px 8px;min-height:160px}
+.card{flex:0 0 112px;height:142px;background:linear-gradient(#fbf0d6,#ead1a0);color:var(--ink);border:2px solid #7a5428;border-radius:10px;padding:6px;font-size:11px;position:relative;transition:transform .15s;display:flex;flex-direction:column}
+.card .ic{font-size:26px;text-align:center;line-height:1.2}
+.card .cn{font-weight:bold;font-size:14px;text-align:center}
+.card .cd{flex:1;margin-top:3px;line-height:1.25}
+.card .su{position:absolute;top:4px;right:6px;font-size:11px;font-weight:bold}
+.card .su.red{color:var(--red)}
+.card.eqc{background:linear-gradient(#e7eed3,#c6d29f)}
+.card.badc{background:linear-gradient(#f3d6c8,#dca58a)}
+.card.playable{cursor:pointer;border-color:var(--green);box-shadow:0 0 0 2px var(--green)}
+.card.playable:hover,.card.disc-mode:hover{transform:translateY(-8px)}
+.card.disc-mode{cursor:pointer;border-color:var(--red)}
+.card.sel{transform:translateY(-12px);box-shadow:0 0 0 3px var(--gold)}
+.card.dim{opacity:.6}
+#side{display:flex;flex-direction:column;gap:8px;height:540px}
+#myinfo{background:#0006;border:2px solid var(--brown);border-radius:8px;padding:8px;font-size:12px;line-height:1.5}
+#myinfo b{color:var(--gold)}
+#log{flex:1;overflow-y:auto;background:#0006;border:2px solid var(--brown);border-radius:8px;padding:8px;font-size:12px;line-height:1.5}
+#log .t{color:var(--gold);font-weight:bold;margin-top:5px}
+#log .d{color:#ff9a7a}
+#log .k{color:#ff5a4a;font-weight:bold}
+#log .g{color:#9fd67a}
+.overlay{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:50;padding:12px}
+.box{background:linear-gradient(#f6e6c3,#e2c590);color:var(--ink);border:4px solid var(--brown);border-radius:14px;padding:20px;max-width:600px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 10px 40px #000}
+.box h2{margin-top:0;color:#7a3b12}
+.box .opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.box label{display:block;margin:8px 0}
+.box table{border-collapse:collapse;width:100%;font-size:13px}
+.box td,.box th{border-bottom:1px solid #6b442355;padding:4px;text-align:left}
+.hidden{display:none!important}
+@media (max-width:950px){#main{grid-template-columns:1fr}#side{height:260px}}
+@media (max-width:720px){
+ #table{height:auto;border-radius:16px;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;border-width:6px}
+ .seat{position:static;transform:none;width:auto}
+ #center{position:static;transform:none;grid-column:1/-1;order:-1}
+ .card{flex-basis:100px;height:136px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>🤠 황야의 총잡이들</h1>
+  <label>속도 <select id="speed"><option value="1200">느림</option><option value="700" selected>보통</option><option value="300">빠름</option><option value="60">매우 빠름</option></select></label>
+  <button id="helpBtn">📜 규칙</button>
+  <button id="newBtn">🔁 새 게임</button>
+</header>
+<div id="main">
+  <div id="table"></div>
+  <div id="side">
+    <div id="myinfo"></div>
+    <div id="log"></div>
+  </div>
+  <div id="handArea">
+    <div id="bar"><div id="msg"></div><button id="cancelBtn" class="hidden">취소</button><button id="endBtn" class="hidden">턴 종료 ▶</button></div>
+    <div id="hand"></div>
+  </div>
+</div>
+
+<div id="startOv" class="overlay">
+  <div class="box">
+    <h2>🤠 황야의 총잡이들</h2>
+    <p>숨겨진 역할을 가진 총잡이들이 모래 먼지 날리는 마을에서 맞붙습니다. 누가 아군이고 누가 적인지, 행동을 보고 추리하세요!</p>
+    <label>인원 <select id="optN"><option>4</option><option selected>5</option><option>6</option><option>7</option></select> 명 (나 + 컴퓨터)</label>
+    <label>컴퓨터 난이도 <select id="optDiff"><option value="easy">쉬움</option><option value="normal" selected>보통</option></select></label>
+    <label><input type="checkbox" id="optWatch"> 관전 모드 (컴퓨터끼리만 대전)</label>
+    <div class="opts"><button id="startBtn">게임 시작</button><button id="helpBtn2">📜 규칙 보기</button></div>
+  </div>
+</div>
+<div id="askOv" class="overlay hidden"><div class="box"><h2 id="askTitle"></h2><div id="askText"></div><div class="opts" id="askOpts"></div></div></div>
+<div id="helpOv" class="overlay hidden"><div class="box" id="helpBox"></div></div>
+<div id="endOv" class="overlay hidden"><div class="box" id="endBox"></div></div>
+
+<script id="game">
+"use strict";
+const HEADLESS = typeof document === 'undefined';
+const SUITS=['♠','♥','♦','♣'];
+const RANKS=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+
+// ===== 카드 데이터 =====
+const DEF={
+  shot:{name:'사격',icon:'🔫',count:22,desc:'사거리 안의 1명을 쏜다. 턴당 1번.'},
+  cover:{name:'엄폐',icon:'🪨',count:12,desc:'사격 1발을 막는다. (공격받을 때 사용)'},
+  canteen:{name:'수통',icon:'🥤',count:6,desc:'체력 1 회복. 쓰러질 때 자동으로 사용됨.'},
+  fiesta:{name:'축제',icon:'🎉',count:1,desc:'살아있는 모두 체력 1 회복.'},
+  spray:{name:'난사',icon:'💥',count:1,desc:'다른 모두는 엄폐하지 못하면 피해 1.'},
+  storm:{name:'모래폭풍',icon:'🌪️',count:2,desc:'다른 모두는 사격 1장을 버리지 못하면 피해 1.'},
+  duel:{name:'결투',icon:'⚔️',count:3,desc:'대상부터 번갈아 사격을 버린다. 못 버린 쪽이 피해 1.'},
+  pickpocket:{name:'소매치기',icon:'🖐️',count:4,desc:'거리 1 이내 1명의 카드 1장을 빼앗는다.'},
+  disarm:{name:'무장해제',icon:'🪃',count:4,desc:'아무나 1명의 카드 1장을 버리게 한다.'},
+  supply:{name:'보급',icon:'📦',count:2,desc:'카드 2장을 뽑는다.'},
+  goldrush:{name:'금광 발견',icon:'💰',count:1,desc:'카드 3장을 뽑는다.'},
+  derringer:{name:'데린저',icon:'🔫',count:2,eq:'weapon',range:1,desc:'무기 · 사거리 1. 사격을 제한 없이 사용.'},
+  shortgun:{name:'단총',icon:'🔫',count:3,eq:'weapon',range:2,desc:'무기 · 사거리 2.'},
+  carbine:{name:'카빈',icon:'🔫',count:1,eq:'weapon',range:3,desc:'무기 · 사거리 3.'},
+  rifle:{name:'장총',icon:'🔫',count:1,eq:'weapon',range:4,desc:'무기 · 사거리 4.'},
+  sniper:{name:'저격총',icon:'🎯',count:1,eq:'weapon',range:5,desc:'무기 · 사거리 5.'},
+  steed:{name:'준마',icon:'🐎',count:2,eq:'steed',desc:'장비 · 다른 사람이 나를 볼 때 거리 +1.'},
+  scope:{name:'망원경',icon:'🔭',count:1,eq:'scope',desc:'장비 · 내가 다른 사람을 볼 때 거리 -1.'},
+  vest:{name:'철판 조끼',icon:'🦺',count:2,eq:'vest',desc:'장비 · 사격당하면 판정: ♥면 회피.'},
+  jail:{name:'감옥',icon:'⛓️',count:3,bad:true,desc:'보안관 외 1명. 그의 턴 시작 판정: ♥가 아니면 턴을 건너뜀.'},
+  keg:{name:'화약통',icon:'🛢️',count:1,bad:true,desc:'내 앞에 둔다. 턴 시작 판정: ♠2~9면 피해 3, 아니면 다음 사람에게.'},
+};
+// ===== 캐릭터 =====
+const CHARS=[
+  {id:'hanna',name:'철벽 한나',hp:4,ab:'항상 철판 조끼를 입은 것처럼 ♥ 판정으로 회피한다.'},
+  {id:'leo',name:'쌍권총 레오',hp:4,ab:'사격을 턴당 제한 없이 쓸 수 있다.'},
+  {id:'kyle',name:'바람 카일',hp:3,ab:'다른 사람이 나를 볼 때 거리 +1.'},
+  {id:'lucy',name:'매눈 루시',hp:4,ab:'내가 다른 사람을 볼 때 거리 -1.'},
+  {id:'ben',name:'의사 벤',hp:4,ab:'자기 턴에 쓰는 수통은 체력 2를 회복한다.'},
+  {id:'gino',name:'도박사 지노',hp:4,ab:'드로우 때 두 번째 카드가 ♥/♦면 1장 더 뽑는다.'},
+  {id:'maya',name:'복수자 마야',hp:4,ab:'피해 1마다 공격한 사람의 손패 1장을 빼앗는다.'},
+  {id:'tom',name:'광부 톰',hp:3,ab:'피해 1마다 카드 1장을 뽑는다.'},
+  {id:'bruno',name:'난폭한 브루노',hp:4,ab:'그의 사격은 엄폐 2장이 있어야 막을 수 있다.'},
+  {id:'suzi',name:'빈털터리 수지',hp:4,ab:'손패가 0장이 되면 즉시 1장을 뽑는다.'},
+  {id:'owen',name:'장의사 오웬',hp:4,ab:'누군가 쓰러지면 그의 카드를 모두 가져간다.'},
+  {id:'claire',name:'행운의 클레어',hp:4,ab:'판정 때 2장을 보고 유리한 쪽을 고른다.'},
+  {id:'lia',name:'사막여우 리아',hp:4,ab:'회피에 성공할 때마다 카드 1장을 뽑는다.'},
+];
+const ROLE_TABLE={4:['sheriff','renegade','outlaw','outlaw'],5:['sheriff','deputy','renegade','outlaw','outlaw'],6:['sheriff','deputy','renegade','outlaw','outlaw','outlaw'],7:['sheriff','deputy','deputy','renegade','outlaw','outlaw','outlaw']};
+const ROLE_NAME={sheriff:'⭐ 보안관',deputy:'🛡 부관',outlaw:'💀 무법자',renegade:'🐍 배신자'};
+const ROLE_GOAL={sheriff:'무법자와 배신자를 모두 쓰러뜨리세요.',deputy:'보안관을 지키며 무법자와 배신자를 모두 쓰러뜨리세요.',outlaw:'보안관을 쓰러뜨리세요. 동료가 누군지는 모릅니다.',renegade:'혼자 끝까지 살아남으세요. 보안관은 마지막에 쓰러뜨려야 합니다.'};
+const WIN_TEXT={law:'⭐ 보안관 팀 승리! 마을에 평화가 찾아왔습니다.',outlaw:'💀 무법자 팀 승리! 보안관이 쓰러졌습니다.',renegade:'🐍 배신자 단독 승리! 최후의 1인이 되었습니다.',draw:'⌛ 승부가 나지 않았습니다 (무승부).'};
+
+// ===== 유틸 =====
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+class GameOver{constructor(w){this.winner=w;}}
+class Abort{}
+let G=null, UID=0;
+const UI={mode:'idle',sel:null,targets:null,resolve:null};
+
+async function wait(ms){const g=G;if(ms>0)await sleep(ms);else await null;if(g!==G)throw new Abort();}
+function cn(c){return DEF[c.k].name;}
+function sc(c){return `${c.suit}${RANKS[c.rank]}`;}
+function isRed(c){return c.suit==='♥'||c.suit==='♦';}
+function log(text,cls=''){G.log.push({text,cls});if(G.log.length>250)G.log.shift();if(!HEADLESS)renderLog();}
+const alive=()=>G.players.filter(p=>p.alive);
+const others=p=>alive().filter(t=>t!==p);
+function nextAlive(p){const n=G.players.length;for(let k=1;k<=n;k++){const q=G.players[(p.id+k)%n];if(q.alive)return q;}return p;}
+
+// ===== 게임 생성 =====
+function buildDeck(){const d=[];for(const k in DEF)for(let i=0;i<DEF[k].count;i++)d.push({id:++UID,k,suit:rnd(SUITS),rank:1+Math.floor(Math.random()*13)});return shuffle(d);}
+function newGame(opts){
+  const roles=shuffle(ROLE_TABLE[opts.n].slice());
+  const chars=shuffle(CHARS.slice());
+  const players=roles.map((role,i)=>{
+    const ch=chars[i], human=(i===0&&!opts.watch);
+    const maxHp=ch.hp+(role==='sheriff'?1:0);
+    return {id:i,role,char:ch,name:human?'나':ch.name,isHuman:human,hp:maxHp,maxHp,hand:[],eq:{},jail:null,keg:null,alive:true,shotsUsed:0};
+  });
+  G={players,deck:buildDeck(),discard:[],round:1,log:[],hostile:players.map(()=>0),opts,over:false,winner:null,current:null,delay:opts.delay??700,hitId:null};
+  players.forEach(p=>drawCards(p,p.hp));
+  Object.assign(UI,{mode:'idle',sel:null,targets:null,resolve:null});
+}
+
+// ===== 카드 이동 =====
+function reshuffle(){if(!G.discard.length)return false;G.deck=shuffle(G.discard);G.discard=[];log('🔄 버린 카드를 섞어 덱을 다시 만듭니다.');return true;}
+function drawCards(p,n){const got=[];for(let i=0;i<n;i++){if(!G.deck.length&&!reshuffle())break;const c=G.deck.pop();p.hand.push(c);got.push(c);}return got;}
+function flipCard(){if(!G.deck.length&&!reshuffle())return null;const c=G.deck.pop();G.discard.push(c);return c;}
+function suziCheck(p){if(p.alive&&p.char.id==='suzi'&&p.hand.length===0){drawCards(p,1);log(`${p.name}: [빈털터리] 1장을 뽑습니다.`,'g');}}
+function removeFromHand(p,c){const i=p.hand.indexOf(c);if(i<0)return;p.hand.splice(i,1);G.discard.push(c);suziCheck(p);}
+function hasAnyCard(t){return t.hand.length>0||Object.keys(t.eq).length>0||t.jail||t.keg;}
+
+// ===== 거리 =====
+function dist(a,b){
+  const al=alive(),i=al.indexOf(a),j=al.indexOf(b),n=al.length;
+  let d=Math.abs(i-j);d=Math.min(d,n-d);
+  if(b.eq.steed)d++; if(b.char.id==='kyle')d++;
+  if(a.eq.scope)d--; if(a.char.id==='lucy')d--;
+  return Math.max(1,d);
+}
+function range(p){return p.eq.weapon?DEF[p.eq.weapon.k].range:1;}
+function unlimited(p){return p.char.id==='leo'||(p.eq.weapon&&p.eq.weapon.k==='derringer');}
+
+function validTargets(p,c){
+  switch(c.k){
+    case 'shot':return others(p).filter(t=>dist(p,t)<=range(p));
+    case 'duel':return others(p);
+    case 'pickpocket':return others(p).filter(t=>dist(p,t)<=1&&hasAnyCard(t));
+    case 'disarm':return others(p).filter(hasAnyCard);
+    case 'jail':return others(p).filter(t=>t.role!=='sheriff'&&!t.jail);
+    default:return null;
+  }
+}
+function canPlay(p,c){
+  const d=DEF[c.k];
+  if(c.k==='cover')return false;
+  if(c.k==='shot'&&!unlimited(p)&&p.shotsUsed>=1)return false;
+  if(c.k==='canteen')return p.hp<p.maxHp;
+  if(c.k==='keg')return !p.keg;
+  const t=validTargets(p,c);
+  if(t)return t.length>0;
+  return true;
+}
+function cantReason(p,c){
+  if(c.k==='cover')return '엄폐는 공격받을 때 자동으로 물어봅니다.';
+  if(c.k==='shot'&&!unlimited(p)&&p.shotsUsed>=1)return '사격은 턴당 1번만 쓸 수 있어요. (데린저나 레오는 예외)';
+  if(c.k==='canteen')return '체력이 이미 가득 찼어요.';
+  if(c.k==='keg')return '이미 화약통을 갖고 있어요.';
+  return '대상이 될 수 있는 사람이 없어요. (거리를 확인하세요)';
+}
+
+// ===== 판정 / 피해 / 사망 =====
+async function judge(p,good,what){
+  const n=p.char.id==='claire'?2:1, cs=[];
+  for(let i=0;i<n;i++){const c=flipCard();if(c)cs.push(c);}
+  const pick=cs.find(good)||cs[0], ok=!!pick&&good(pick);
+  log(`🎴 ${p.name} ${what} 판정: ${cs.map(sc).join(', ')||'없음'} → ${ok?'성공':'실패'}`);
+  render();await wait(G.delay*0.6);
+  return ok;
+}
+function noteHostile(src,t){
+  if(src.role==='sheriff')return;
+  if(t.role==='sheriff')G.hostile[src.id]+=3;
+  else if(G.hostile[t.id]>0)G.hostile[src.id]-=1;
+  else if(G.hostile[t.id]<0)G.hostile[src.id]+=1;
+}
+async function damage(t,n,src){
+  t.hp-=n;
+  log(`💢 ${t.name} 피해 ${n} (체력 ${Math.max(0,t.hp)}/${t.maxHp})`,'d');
+  G.hitId=t.id;setTimeout(()=>{if(G)G.hitId=null;},450);
+  for(let k=0;k<n;k++){
+    if(t.char.id==='tom'){drawCards(t,1);log(`${t.name}: [광부] 1장을 뽑습니다.`,'g');}
+    if(t.char.id==='maya'&&src&&src!==t&&src.alive&&src.hand.length){const c=rnd(src.hand);src.hand.splice(src.hand.indexOf(c),1);t.hand.push(c);suziCheck(src);log(`${t.name}: [복수자] ${src.name}의 손패 1장을 빼앗습니다.`,'g');}
+  }
+  if(t.hp<=0&&alive().length>2){
+    while(t.hp<=0){const c=t.hand.find(x=>x.k==='canteen');if(!c)break;removeFromHand(t,c);t.hp+=1;log(`🥤 ${t.name}: 수통으로 버팁니다! (체력 ${t.hp})`,'g');}
+  }
+  render();
+  if(t.hp<=0)await kill(t,src);
+  await wait(G.delay*0.4);
+}
+async function kill(t,killer){
+  t.alive=false;t.hp=0;
+  log(`☠️ ${t.name} 쓰러짐! 정체는 ${ROLE_NAME[t.role]}`,'k');
+  const cards=[...t.hand,...Object.values(t.eq),t.jail,t.keg].filter(Boolean);
+  t.hand=[];t.eq={};t.jail=null;t.keg=null;
+  const owen=G.players.find(p=>p.alive&&p.char.id==='owen');
+  if(owen&&cards.length){owen.hand.push(...cards);log(`${owen.name}: [장의사] 카드 ${cards.length}장을 챙깁니다.`,'g');}
+  else G.discard.push(...cards);
+  if(killer&&killer!==t){
+    if(t.role==='outlaw')G.hostile[killer.id]-=2;
+    if(t.role==='deputy')G.hostile[killer.id]+=2;
+  }
+  render();
+  checkWin();
+  if(killer&&killer.alive&&killer!==t){
+    if(t.role==='outlaw'){drawCards(killer,3);log(`💰 ${killer.name}: 무법자 현상금! 카드 3장.`,'g');}
+    if(t.role==='deputy'&&killer.role==='sheriff'){
+      G.discard.push(...killer.hand,...Object.values(killer.eq));killer.hand=[];killer.eq={};
+      log(`😱 보안관이 부관을 쏘았습니다! 손패와 장비를 모두 잃습니다.`,'k');
+    }
+  }
+}
+function checkWin(){
+  const al=alive(),sh=G.players.find(p=>p.role==='sheriff');
+  if(!sh.alive){if(al.length===1&&al[0].role==='renegade')throw new GameOver('renegade');throw new GameOver('outlaw');}
+  if(!al.some(p=>p.role==='outlaw'||p.role==='renegade'))throw new GameOver('law');
+}
+
+// ===== 응답 =====
+async function tryDodge(t,needed,src){
+  let got=0;
+  const vests=(t.eq.vest?1:0)+(t.char.id==='hanna'?1:0);
+  for(let v=0;v<vests&&got<needed;v++)if(await judge(t,c=>c.suit==='♥','조끼'))got++;
+  const rem=needed-got;
+  if(rem>0){
+    const covers=t.hand.filter(c=>c.k==='cover');
+    if(covers.length>=rem){
+      const use=t.isHuman?await ask('🔫 총알이 날아온다!',`${src.name}의 공격입니다. 엄폐 ${rem}장으로 막을까요? (보유 ${covers.length}장)`,[['🪨 막는다',true],['💢 그냥 맞는다',false]]):true;
+      if(use){covers.slice(0,rem).forEach(c=>removeFromHand(t,c));got=needed;log(`🪨 ${t.name}: 엄폐${rem>1?` ${rem}장`:''}!`);}
+    }else if(t.isHuman&&rem>0)log(`${t.name}: 막을 엄폐가 부족합니다…`);
+  }
+  if(got>=needed){if(t.char.id==='lia'){drawCards(t,1);log(`${t.name}: [사막여우] 1장을 뽑습니다.`,'g');}return true;}
+  return false;
+}
+async function resolveShot(p,t){
+  const need=p.char.id==='bruno'?2:1;
+  if(!(await tryDodge(t,need,p)))await damage(t,1,p);
+}
+async function discardShot(t,reason){
+  const sh=t.hand.find(c=>c.k==='shot');
+  if(!sh)return false;
+  let use=true;
+  if(t.isHuman)use=await ask(reason.title,`${reason.text} (사격 ${t.hand.filter(c=>c.k==='shot').length}장 보유)`,[['🔫 사격을 버린다',true],['💢 피해를 받는다',false]]);
+  if(use){removeFromHand(t,sh);log(`🔫 ${t.name}: 사격을 버립니다.`);}
+  return use;
+}
+function pickOptions(t){
+  const o=[];
+  if(t.hand.length)o.push({v:'hand',label:`손패 무작위 1장 (${t.hand.length}장)`});
+  for(const s in t.eq)o.push({v:'eq:'+s,label:`${DEF[t.eq[s].k].icon} ${cn(t.eq[s])}`});
+  if(t.jail)o.push({v:'jail',label:'⛓️ 감옥'});
+  if(t.keg)o.push({v:'keg',label:'🛢️ 화약통'});
+  return o;
+}
+function aiPickOption(p,t){
+  const enemy=targetScore(p,t)>0;
+  if(!enemy&&t.jail)return 'jail';
+  if(enemy)for(const s of ['vest','weapon','steed','scope'])if(t.eq[s]&&(t.hand.length<=1||Math.random()<0.5))return 'eq:'+s;
+  if(t.hand.length)return 'hand';
+  return pickOptions(t)[0].v;
+}
+function takeFrom(t,v){
+  let c;
+  if(v==='hand'){c=rnd(t.hand);t.hand.splice(t.hand.indexOf(c),1);suziCheck(t);}
+  else if(v==='jail'){c=t.jail;t.jail=null;}
+  else if(v==='keg'){c=t.keg;t.keg=null;}
+  else{const s=v.slice(3);c=t.eq[s];delete t.eq[s];}
+  return c;
+}
+
+// ===== 카드 사용 =====
+async function playCard(p,c,t){
+  const i=p.hand.indexOf(c);if(i<0)return;
+  p.hand.splice(i,1);
+  const d=DEF[c.k];
+  log(`${d.icon} ${p.name}: ${d.name}${t?' → '+t.name:''}`);
+  if(t&&c.k!=='jail')noteHostile(p,t);
+  render();
+  switch(c.k){
+    case 'shot':p.shotsUsed++;G.discard.push(c);await resolveShot(p,t);break;
+    case 'canteen':{G.discard.push(c);const h=p.char.id==='ben'?2:1;p.hp=Math.min(p.maxHp,p.hp+h);log(`${p.name} 체력 ${p.hp}/${p.maxHp}`,'g');break;}
+    case 'fiesta':G.discard.push(c);alive().forEach(q=>q.hp=Math.min(q.maxHp,q.hp+1));break;
+    case 'supply':G.discard.push(c);drawCards(p,2);break;
+    case 'goldrush':G.discard.push(c);drawCards(p,3);break;
+    case 'spray':G.discard.push(c);
+      for(const q of others(p)){if(!q.alive)continue;if(!(await tryDodge(q,1,p)))await damage(q,1,p);}break;
+    case 'storm':G.discard.push(c);
+      for(const q of others(p)){if(!q.alive)continue;if(!(await discardShot(q,{title:'🌪️ 모래폭풍!',text:`${p.name}의 모래폭풍입니다. 사격 1장을 버려 피할까요?`})))await damage(q,1,p);}break;
+    case 'duel':{G.discard.push(c);let a=t,b=p;
+      while(true){
+        const ok=await discardShot(a,{title:'⚔️ 결투!',text:`${b.name}와(과) 결투 중입니다. 사격을 버려 버틸까요?`});
+        if(!ok){await damage(a,1,b);break;}
+        await wait(G.delay*0.4);[a,b]=[b,a];
+      }break;}
+    case 'pickpocket':case 'disarm':{G.discard.push(c);
+      const opts=pickOptions(t);
+      const v=p.isHuman?await ask(d.name,`${t.name}에게서 어떤 카드를?`,opts.map(o=>[o.label,o.v])):aiPickOption(p,t);
+      const got=takeFrom(t,v);
+      const shown=(v!=='hand'||p.isHuman||t.isHuman)?cn(got):'손패 1장';
+      if(c.k==='pickpocket'){p.hand.push(got);log(`🖐️ ${p.name}: ${t.name}의 ${shown}을(를) 빼앗음`);}
+      else{G.discard.push(got);log(`🪃 ${t.name}: ${shown}을(를) 버림`);}
+      break;}
+    case 'jail':t.jail=c;break;
+    case 'keg':p.keg=c;break;
+    default:
+      if(d.eq){if(p.eq[d.eq]){G.discard.push(p.eq[d.eq]);}p.eq[d.eq]=c;}
+  }
+  suziCheck(p);
+  render();
+}
+
+// ===== 턴 진행 =====
+async function takeTurn(p){
+  G.current=p;p.shotsUsed=0;p._kegTried=false;
+  log(`— ${p.name}의 턴 (${p.char.name}) —`,'t');
+  render();await wait(G.delay*0.5);
+  if(p.keg){
+    const k=p.keg;p.keg=null;
+    const safe=await judge(p,c=>!(c.suit==='♠'&&c.rank>=2&&c.rank<=9),'화약통');
+    if(!safe){log(`💥 화약통 폭발! ${p.name}`,'k');G.discard.push(k);await damage(p,3,null);if(!p.alive)return;}
+    else{const n=nextAlive(p);n.keg=k;log(`🛢️ 화약통이 ${n.name}에게 넘어갑니다.`);}
+  }
+  if(p.jail){
+    const j=p.jail;p.jail=null;G.discard.push(j);
+    if(!(await judge(p,c=>c.suit==='♥','감옥 탈출'))){log(`⛓️ ${p.name}: 감옥에서 턴을 건너뜁니다.`);render();return;}
+    log(`🔓 ${p.name}: 탈옥 성공!`,'g');
+  }
+  drawCards(p,1);const c2=drawCards(p,1)[0];
+  if(p.char.id==='gino'&&c2&&isRed(c2)){drawCards(p,1);log(`${p.name}: [도박사] ${sc(c2)}! 1장 더.`,'g');}
+  render();
+  if(p.isHuman)await humanPlay(p);else await aiPlay(p);
+  await discardPhase(p);
+  render();
+}
+async function gameLoop(){
+  const g=G;
+  try{
+    const start=G.players.findIndex(p=>p.role==='sheriff');let i=start;
+    while(true){
+      const p=G.players[i];
+      if(p.alive)await takeTurn(p);
+      i=(i+1)%G.players.length;
+      if(i===start){G.round++;if(G.round>150)throw new GameOver('draw');}
+    }
+  }catch(e){
+    if(e instanceof Abort||g!==G)return;
+    if(e instanceof GameOver)endGame(e.winner);
+    else{console.error(e);log('⚠️ 오류: '+e.message,'k');G.error=e;}
+  }
+}
+function endGame(w){
+  G.over=true;G.winner=w;G.current=null;UI.mode='idle';
+  log(WIN_TEXT[w],'k');
+  if(HEADLESS)return;
+  render();
+  const me=G.players.find(p=>p.isHuman);
+  let res='';
+  if(me){const team=me.role==='sheriff'||me.role==='deputy'?'law':me.role;res=w===team?'<h3>🏆 당신의 승리!</h3>':'<h3>😵 패배…</h3>';}
+  const rows=G.players.map(p=>`<tr><td>${p.name}</td><td>${p.char.name}</td><td>${ROLE_NAME[p.role]}</td><td>${p.alive?'생존 ('+p.hp+')':'☠️'}</td></tr>`).join('');
+  $('#endBox').innerHTML=`<h2>${WIN_TEXT[w]}</h2>${res}<table><tr><th>플레이어</th><th>캐릭터</th><th>역할</th><th>상태</th></tr>${rows}</table><div class="opts"><button id="againBtn">🔁 다시 하기</button><button id="viewBtn">테이블 보기</button></div>`;
+  $('#againBtn').onclick=showStart;$('#viewBtn').onclick=()=>$('#endOv').classList.add('hidden');
+  $('#endOv').classList.remove('hidden');
+}
+
+// ===== 사람 플레이어 =====
+function humanAct(mode,extra){
+  return new Promise(res=>{
+    Object.assign(UI,{mode,sel:null,targets:null,...extra});
+    UI.resolve=v=>{UI.resolve=null;UI.mode='busy';UI.sel=null;UI.targets=null;res(v);};
+    render();
+  });
+}
+async function humanPlay(p){
+  while(p.alive){
+    const a=await humanAct('play');
+    if(a.type==='end')return;
+    await playCard(p,a.card,a.target);
+  }
+}
+async function discardPhase(p){
+  if(!p.alive)return;
+  if(p.isHuman){
+    while(p.hand.length>p.hp){const a=await humanAct('discard');removeFromHand(p,a.card);log(`${p.name}: ${cn(a.card)} 버림`);}
+  }else{
+    let n=0;
+    while(p.hand.length>p.hp){const c=p.hand.slice().sort((a,b)=>cardValue(p,a)-cardValue(p,b))[0];removeFromHand(p,c);n++;}
+    if(n)log(`${p.name}: 카드 ${n}장 버림`);
+  }
+}
+function ask(title,text,opts){
+  if(HEADLESS)return Promise.resolve(opts[0][1]);
+  return new Promise(res=>{
+    $('#askTitle').textContent=title;$('#askText').textContent=text;
+    const box=$('#askOpts');box.innerHTML='';
+    opts.forEach(([label,v])=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{$('#askOv').classList.add('hidden');res(v);};box.appendChild(b);});
+    $('#askOv').classList.remove('hidden');
+  });
+}
+
+// ===== AI =====
+function targetScore(p,t){
+  const h=G.hostile[t.id],anger=Math.min(1,G.round/12);
+  const roll=()=>Math.random()<0.15+anger*0.5?0.5:0;
+  switch(p.role){
+    case 'outlaw':if(t.role==='sheriff')return 10;if(h<0)return 2-h;if(h>0)return 0;return roll();
+    case 'sheriff':if(h>0)return 2+h;return Math.random()<anger*0.25?0.4:0;
+    case 'deputy':if(t.role==='sheriff')return 0;if(h>0)return 2+h;return Math.random()<anger*0.2?0.3:0;
+    case 'renegade':{
+      const ol=G.players.filter(x=>x.alive&&x.role==='outlaw').length;
+      if(ol>0){if(t.role==='sheriff')return 0;if(h>0)return 2+h;return roll()*0.6;}
+      if(t.role==='sheriff')return alive().length<=2?10:0.3;return 5;}
+  }
+  return 0;
+}
+function aiBest(p,list){
+  if(!list)return null;let b=null,bs=0;
+  for(const t of list){
+    let s=targetScore(p,t);if(s<=0)continue;
+    s+=G.opts.diff==='easy'?Math.random()*2:(5-t.hp)*0.3+Math.random()*0.1;
+    if(s>bs){bs=s;b=t;}
+  }
+  return b;
+}
+function aiWantsAoe(p){
+  const sh=G.players.find(x=>x.role==='sheriff'),hostileExists=others(p).some(t=>G.hostile[t.id]>0);
+  switch(p.role){
+    case 'outlaw':return true;
+    case 'sheriff':return hostileExists;
+    case 'deputy':return sh.hp>=3&&hostileExists;
+    case 'renegade':return sh.hp>=3||!G.players.some(x=>x.alive&&x.role==='outlaw');
+  }
+}
+function aiWantsWeapon(p,c){
+  const cur=p.eq.weapon;if(!cur)return true;
+  if(cur.k==='derringer'&&p.hand.filter(x=>x.k==='shot').length>=2)return false;
+  return DEF[c.k].range>DEF[cur.k].range;
+}
+function cardValue(p,c){
+  const v={cover:6,shot:5,canteen:7,goldrush:8,supply:8,duel:4,pickpocket:4,disarm:4,jail:4,spray:5,storm:4,fiesta:3,keg:1};
+  if(v[c.k]!=null)return v[c.k];
+  return p.eq[DEF[c.k].eq]?1:3;
+}
+function aiChoose(p){
+  if(G.opts.diff==='easy'&&Math.random()<0.12)return null;
+  const shots=p.hand.filter(c=>c.k==='shot').length;
+  const order=['goldrush','supply','weapon','steed','scope','vest','canteen','fiesta','keg','jail','pickpocket','disarm','duel','spray','storm','shot'];
+  for(const k of order){
+    for(const c of p.hand.filter(c=>c.k===k||(k==='weapon'&&DEF[c.k].eq==='weapon'))){
+      if(!canPlay(p,c))continue;
+      switch(k){
+        case 'goldrush':case 'supply':case 'canteen':return {card:c};
+        case 'weapon':if(aiWantsWeapon(p,c))return {card:c};break;
+        case 'steed':case 'scope':case 'vest':if(!p.eq[k])return {card:c};break;
+        case 'fiesta':if(p.hp<p.maxHp)return {card:c};break;
+        case 'keg':if(p.role!=='sheriff'&&!p._kegTried){p._kegTried=true;if(Math.random()<0.3)return {card:c};}break;
+        case 'spray':case 'storm':if(aiWantsAoe(p))return {card:c};break;
+        case 'duel':{if(shots<1&&p.hp<=2)break;const t=aiBest(p,validTargets(p,c));if(t)return {card:c,target:t};break;}
+        default:{const t=aiBest(p,validTargets(p,c));if(t)return {card:c,target:t};}
+      }
+    }
+  }
+  return null;
+}
+async function aiPlay(p){
+  for(let step=0;step<30&&p.alive;step++){
+    const a=aiChoose(p);if(!a)break;
+    await wait(G.delay);
+    await playCard(p,a.card,a.target);
+  }
+}
+
+// ===== 화면 =====
+const $=s=>HEADLESS?null:document.querySelector(s);
+function render(){if(HEADLESS||!G)return;renderTable();renderHand();renderBar();renderInfo();}
+function me(){return G.players.find(p=>p.isHuman);}
+function cardHTML(c,cls=''){
+  const d=DEF[c.k];const kind=d.bad?'badc':d.eq?'eqc':'';
+  return `<div class="card ${kind} ${cls}" data-id="${c.id}" title="${d.desc}"><span class="su ${isRed(c)?'red':''}">${sc(c)}</span><div class="ic">${d.icon}</div><div class="cn">${d.name}</div><div class="cd">${d.desc}</div></div>`;
+}
+function renderTable(){
+  const m=me(),n=G.players.length;
+  const top=G.discard[G.discard.length-1];
+  let html=`<div id="center"><div class="pile deck">덱<br>${G.deck.length}장</div><div class="pile disc">${top?`<span style="font-size:24px">${DEF[top.k].icon}</span>${cn(top)}<br>${sc(top)}`:'버린 더미'}</div><div>라운드 ${G.round}</div></div>`;
+  G.players.forEach((p,i)=>{
+    const a=(90+i*360/n)*Math.PI/180,x=50+40*Math.cos(a),y=50+38*Math.sin(a);
+    const showRole=p.role==='sheriff'||!p.alive||p.isHuman||G.over||G.opts.watch;
+    const cls=['seat'];
+    if(p===G.current)cls.push('current');if(!p.alive)cls.push('dead');if(p.isHuman)cls.push('me');
+    if(UI.mode==='target'&&UI.targets){if(UI.targets.includes(p))cls.push('targetable');else if(p.alive&&!p.isHuman)cls.push('outrange');}
+    if(G.hitId===p.id)cls.push('hit');
+    const eq=Object.values(p.eq).map(c=>`<span title="${DEF[c.k].desc}">${DEF[c.k].icon}${cn(c)}${DEF[c.k].range?'('+DEF[c.k].range+')':''}</span>`).join('')+(p.jail?'<span class="bad">⛓️감옥</span>':'')+(p.keg?'<span class="bad">🛢️화약통</span>':'');
+    const hp=p.alive?'❤'.repeat(Math.max(0,p.hp))+'♡'.repeat(Math.max(0,p.maxHp-p.hp)):'☠️';
+    const dTxt=m&&m.alive&&p!==m&&p.alive?` · 거리 ${dist(m,p)}`:'';
+    html+=`<div class="${cls.join(' ')}" data-pid="${p.id}" style="left:${x}%;top:${y}%" title="${p.char.name}: ${p.char.ab}">
+      <span class="role ${showRole?p.role:''}">${showRole?ROLE_NAME[p.role]:'❓'}</span>
+      <div class="nm">${p.name}</div><div class="ch">${p.isHuman?p.char.name+' · ':''}${p.char.ab}</div>
+      <div class="hp">${hp}</div><div class="eqs">${eq||'<span>장비 없음</span>'}</div>
+      <div class="meta">🂠 ${p.hand.length}장 · 사거리 ${range(p)}${dTxt}</div></div>`;
+  });
+  $('#table').innerHTML=html;
+}
+function renderHand(){
+  const m=me(),h=$('#hand');
+  if(!m){h.innerHTML='<div style="padding:20px">👀 관전 모드입니다. 컴퓨터들의 대결을 지켜보세요.</div>';return;}
+  if(!m.alive){h.innerHTML='<div style="padding:20px">☠️ 당신은 쓰러졌습니다. 남은 결투를 지켜보세요. (상단 속도 조절 가능)</div>';return;}
+  h.innerHTML=m.hand.map(c=>{
+    let cls='';
+    if(UI.mode==='play'||UI.mode==='target')cls=canPlay(m,c)?'playable':'dim';
+    if(UI.mode==='target'&&UI.sel===c)cls+=' sel';
+    if(UI.mode==='discard')cls='disc-mode';
+    return cardHTML(c,cls);
+  }).join('')||'<div style="padding:20px">손패가 없습니다.</div>';
+}
+function renderBar(){
+  const m=me();let t='';
+  if(G.over)t=WIN_TEXT[G.winner];
+  else if(UI.mode==='play')t='🃏 카드를 내거나 턴을 종료하세요.';
+  else if(UI.mode==='target')t=`🎯 ${cn(UI.sel)}의 대상을 고르세요. (빨갛게 빛나는 사람)`;
+  else if(UI.mode==='discard')t=`🗑️ 손패가 체력보다 많아요. ${m.hand.length-m.hp}장 버리세요.`;
+  else if(G.current)t=`⏳ ${G.current.name}의 턴…`;
+  if(UI.flash){t=UI.flash;}
+  $('#msg').textContent=t;
+  $('#endBtn').classList.toggle('hidden',UI.mode!=='play');
+  $('#cancelBtn').classList.toggle('hidden',UI.mode!=='target');
+}
+function renderInfo(){
+  const m=me(),el=$('#myinfo');
+  if(!m){el.innerHTML='<b>관전 모드</b><br>모든 역할이 공개되어 있습니다.';return;}
+  el.innerHTML=`<b>내 역할: ${ROLE_NAME[m.role]}</b><br>${ROLE_GOAL[m.role]}<br><b>${m.char.name}</b> (체력 ${m.maxHp}) — ${m.char.ab}<br>사거리 ${range(m)} · 사격 ${unlimited(m)?'무제한':(m.shotsUsed>=1?'사용함':'1회 가능')}`;
+}
+function renderLog(){
+  const el=$('#log');if(!el)return;
+  el.innerHTML=G.log.map(l=>`<div class="${l.cls}">${l.text}</div>`).join('');
+  el.scrollTop=el.scrollHeight;
+}
+function flash(t){UI.flash=t;renderBar();clearTimeout(flash.tm);flash.tm=setTimeout(()=>{UI.flash=null;renderBar();},2200);}
+
+function helpHTML(){
+  const cards=Object.values(DEF).map(d=>`<tr><td>${d.icon} ${d.name}</td><td>${d.count}</td><td>${d.desc}</td></tr>`).join('');
+  const chars=CHARS.map(c=>`<tr><td>${c.name}</td><td>${c.hp}</td><td>${c.ab}</td></tr>`).join('');
+  return `<h2>📜 규칙</h2>
+  <p><b>역할</b>: 보안관만 공개되고 나머지는 숨겨집니다.<br>
+  ⭐보안관·🛡부관: 무법자와 배신자를 모두 쓰러뜨리면 승리<br>💀무법자: 보안관을 쓰러뜨리면 승리<br>🐍배신자: 마지막 1인으로 살아남으면 승리 (보안관을 마지막에 쓰러뜨려야 함)</p>
+  <p><b>턴 순서</b>: ① 화약통·감옥 판정 → ② 카드 2장 뽑기 → ③ 카드 자유롭게 사용 → ④ 손패를 현재 체력 수까지 버리기</p>
+  <p><b>거리</b>: 원형 테이블에서 좌우 중 가까운 쪽으로 센 자리 수입니다. 사격은 무기 사거리(기본 1) 안의 상대에게만 쏠 수 있어요. 준마는 남이 나를 볼 때 +1, 망원경은 내가 볼 때 -1.</p>
+  <p><b>판정</b>: 덱 맨 위 카드를 뒤집어 문양을 봅니다.</p>
+  <p><b>쓰러질 때</b>: 체력이 0이 되면 수통이 자동으로 쓰입니다 (2명 남았을 땐 불가). 역할이 공개되며, 무법자를 쓰러뜨리면 카드 3장 보상. 보안관이 부관을 쓰러뜨리면 손패와 장비를 모두 잃습니다.</p>
+  <h3>카드</h3><table><tr><th>카드</th><th>장수</th><th>효과</th></tr>${cards}</table>
+  <h3>캐릭터</h3><table><tr><th>이름</th><th>체력</th><th>능력</th></tr>${chars}</table>
+  <p style="font-size:12px">보안관은 체력 +1. 캐릭터 위에 마우스를 올리면 능력을 볼 수 있어요.</p>
+  <div class="opts"><button id="helpClose">닫기</button></div>`;
+}
+function showStart(){$('#endOv').classList.add('hidden');$('#startOv').classList.remove('hidden');}
+function startGame(){
+  const watch=$('#optWatch').checked;
+  if(watch&&+$('#speed').value>=700)$('#speed').value='300';
+  newGame({n:+$('#optN').value,diff:$('#optDiff').value,watch,delay:+$('#speed').value});
+  $('#startOv').classList.add('hidden');$('#endOv').classList.add('hidden');$('#askOv').classList.add('hidden');
+  const m=me();
+  log('🌵 황야의 총잡이들 — 결투가 시작됩니다!','t');
+  if(m)log(`당신의 역할은 ${ROLE_NAME[m.role]}입니다. ${ROLE_GOAL[m.role]}`,'g');
+  renderLog();render();gameLoop();
+}
+function init(){
+  $('#startBtn').onclick=startGame;
+  $('#newBtn').onclick=showStart;
+  $('#helpBtn').onclick=$('#helpBtn2').onclick=()=>{$('#helpBox').innerHTML=helpHTML();$('#helpClose').onclick=()=>$('#helpOv').classList.add('hidden');$('#helpOv').classList.remove('hidden');};
+  $('#helpOv').onclick=e=>{if(e.target.id==='helpOv')e.target.classList.add('hidden');};
+  $('#speed').onchange=()=>{if(G)G.delay=+$('#speed').value;};
+  $('#endBtn').onclick=()=>{if(UI.mode==='play'&&UI.resolve)UI.resolve({type:'end'});};
+  $('#cancelBtn').onclick=()=>{if(UI.mode==='target'){UI.mode='play';UI.sel=null;UI.targets=null;render();}};
+  $('#hand').onclick=e=>{
+    const el=e.target.closest('.card');if(!el||!G)return;
+    const m=me();const c=m.hand.find(x=>x.id===+el.dataset.id);if(!c)return;
+    if(UI.mode==='discard'){UI.resolve({card:c});return;}
+    if(UI.mode!=='play'&&UI.mode!=='target')return;
+    if(UI.mode==='target'&&UI.sel===c){UI.mode='play';UI.sel=null;UI.targets=null;render();return;}
+    if(!canPlay(m,c)){flash('❌ '+cantReason(m,c));return;}
+    const t=validTargets(m,c);
+    if(t){UI.mode='target';UI.sel=c;UI.targets=t;render();}
+    else UI.resolve({type:'play',card:c});
+  };
+  $('#table').onclick=e=>{
+    const el=e.target.closest('.seat');if(!el||UI.mode!=='target')return;
+    const p=G.players[+el.dataset.pid];
+    if(UI.targets.includes(p))UI.resolve({type:'play',card:UI.sel,target:p});
+    else flash('❌ 그 사람은 대상이 될 수 없어요.');
+  };
+}
+if(!HEADLESS)init();
+</script>
+</body>
+</html>
