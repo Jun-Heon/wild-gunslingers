@@ -91,6 +91,14 @@ header label{color:var(--sand)}
 .poster{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;background:#8a5228;border:3px solid var(--dk);padding:8px;margin:0 0 12px;background:linear-gradient(#d8703a 0 33%,#e9a94b 33% 55%,#c98a4a 55%)}
 .poster img{width:40px;height:40px}
 .hidden{display:none!important}
+#tutBox{position:fixed;left:50%;transform:translateX(-50%);top:84px;z-index:70;width:min(460px,calc(100% - 16px));background:var(--paper);color:var(--ink);border:4px solid var(--dk);padding:12px 14px;box-shadow:inset -4px -4px 0 var(--paper2),inset 4px 4px 0 #fff8e0,6px 6px 0 #000a}
+#tutBox.low{top:auto;bottom:16px;left:auto;right:16px;transform:none}
+#tutBox .tn{color:#7a2f1a;font-weight:bold;margin-bottom:4px}
+#tutBox .tt{line-height:1.6}
+#tutBox .opts{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+#tutSkip{background:#8a7a6a;box-shadow:inset -3px -3px 0 #5a4a3a,inset 3px 3px 0 #b8a898,3px 3px 0 var(--dk)}
+.tut-hi{outline:4px dashed var(--gold)!important;outline-offset:2px;animation:tuthi .8s steps(2) infinite}
+@keyframes tuthi{50%{outline-color:var(--red)}}
 @media (prefers-reduced-motion:reduce){.seat.targetable,.seat.hit{animation:none}}
 @media (max-width:950px){#main{grid-template-columns:minmax(0,1fr)}#side{height:280px}}
 @media (max-width:720px){
@@ -132,11 +140,12 @@ header label{color:var(--sand)}
     <label>인원 <select id="optN"><option>4</option><option selected>5</option><option>6</option><option>7</option></select> 명 (나 + 컴퓨터)</label>
     <label>컴퓨터 난이도 <select id="optDiff"><option value="easy">쉬움</option><option value="normal" selected>보통</option></select></label>
     <label><input type="checkbox" id="optWatch"> 관전 모드 (컴퓨터끼리만 대전)</label>
-    <div class="opts"><button id="startBtn">게임 시작</button><button id="helpBtn2">📜 규칙 보기</button></div>
+    <div class="opts"><button id="startBtn">게임 시작</button><button id="tutBtn">🎓 튜토리얼</button><button id="helpBtn2">📜 규칙 보기</button></div>
   </div>
 </div>
 <div id="askOv" class="overlay hidden"><div class="box"><h2 id="askTitle"></h2><div id="askText"></div><div class="opts" id="askOpts"></div></div></div>
 <div id="helpOv" class="overlay hidden"><div class="box" id="helpBox"></div></div>
+<div id="tutBox" class="hidden"><div class="tn" id="tutNum"></div><div class="tt" id="tutText"></div><div class="opts"><button id="tutSkip">튜토리얼 끝내기</button><button id="tutNext">다음 ▶</button></div></div>
 <div id="endOv" class="overlay hidden"><div class="box" id="endBox"></div></div>
 
 <script src="pixeltext.js"></script>
@@ -343,8 +352,10 @@ async function tryDodge(t,needed,src){
   if(rem>0){
     const covers=t.hand.filter(c=>c.k==='cover');
     if(covers.length>=rem){
+      if(t.isHuman)await tutHook('dodgeAsk',t);
       const use=t.isHuman?await ask('🔫 총알이 날아온다!',`${src.name}의 공격입니다. 엄폐 ${rem}장으로 막을까요? (보유 ${covers.length}장)`,[['🧱 막는다',true],['💢 그냥 맞는다',false]]):true;
       if(use){covers.slice(0,rem).forEach(c=>removeFromHand(t,c));got=needed;SND('ricochet');log(`🧱 ${t.name}: 엄폐${rem>1?` ${rem}장`:''}!`);}
+      if(t.isHuman)await tutHook('dodged',t);
     }else if(t.isHuman&&rem>0)log(`${t.name}: 막을 엄폐가 부족합니다…`);
   }
   if(got>=needed){if(t.char.id==='lia'){drawCards(t,1);log(`${t.name}: [사막여우] 1장을 뽑습니다.`,'g');}return true;}
@@ -434,6 +445,7 @@ async function takeTurn(p){
   G.current=p;p.shotsUsed=0;p._kegTried=false;
   log(`— ${p.name}의 턴 (${p.char.name}) —`,'t');
   render();await wait(G.delay*0.5);
+  await tutHook('turn',p);
   if(p.keg){
     const k=p.keg;p.keg=null;
     const safe=await judge(p,c=>!(c.suit==='♠'&&c.rank>=2&&c.rank<=9),'화약통');
@@ -448,6 +460,7 @@ async function takeTurn(p){
   drawCards(p,1);const c2=drawCards(p,1)[0];
   if(p.char.id==='gino'&&c2&&isRed(c2)){drawCards(p,1);log(`${p.name}: [도박사] ${sc(c2)}! 1장 더.`,'g');}
   render();
+  await tutHook('mainPhase',p);
   if(p.isHuman){SND('myturn');await humanPlay(p);}else await aiPlay(p);
   await discardPhase(p);
   render();
@@ -494,8 +507,9 @@ function humanAct(mode,extra){
 async function humanPlay(p){
   while(p.alive){
     const a=await humanAct('play');
-    if(a.type==='end')return;
+    if(a.type==='end'){await tutHook('endTurn',p);return;}
     await playCard(p,a.card,a.target);
+    await tutHook('played',{k:a.card.k,t:a.target});
   }
 }
 async function discardPhase(p){
@@ -583,6 +597,10 @@ function aiChoose(p){
   return null;
 }
 async function aiPlay(p){
+  if(G.tut&&!G.tut.done){
+    if(p.char.id==='suzi'){const s=p.hand.find(c=>c.k==='shot'),m=me();if(s&&m.alive){await wait(G.delay);await playCard(p,s,m);}}
+    return;
+  }
   for(let step=0;step<30&&p.alive;step++){
     const a=aiChoose(p);if(!a)break;
     await wait(G.delay);
@@ -590,13 +608,84 @@ async function aiPlay(p){
   }
 }
 
+// ===== 튜토리얼 =====
+const isMe=d=>d&&d.isHuman;
+const TUT_STEPS=[
+  {on:(e,d)=>e==='mainPhase'&&isMe(d),hi:'#myinfo',text:'🤠 튜토리얼에 오신 걸 환영합니다! 이번 판에서 당신은 ⭐보안관이에요. 보안관은 모두에게 공개되고 체력이 1 더 많아요. 목표는 무법자와 배신자를 모두 쓰러뜨리는 것!'},
+  {hi:'.seat:not(.me)',text:'테이블에는 4명이 앉아 있어요. 다른 사람의 역할은 ❓로 숨겨져 있고, 4인 게임엔 💀무법자 2명과 🐍배신자 1명이 섞여 있어요. 누가 누구를 공격하는지 보고 추리해야 해요.'},
+  {hi:'.seat[data-pid="2"]',low:1,text:'자리마다 ❤ 체력, 장비, 손패 수, 그리고 나와의 거리가 보여요. 거리는 좌우 중 가까운 쪽으로 센 자리 수예요. 맞은편 도박사 지노는 거리 2예요.'},
+  {hi:'#hand',text:'아래는 내 손패예요. 턴이 시작되면 카드 2장을 뽑아요. 초록 테두리 카드가 지금 낼 수 있는 카드예요. 카드에 적힌 설명도 읽어 보세요.'},
+  {hi:'.card[data-k="shortgun"]',only:'shortgun',done:(e,d)=>e==='played'&&d.k==='shortgun',text:'기본 사거리는 1이라 바로 옆 사람만 쏠 수 있어요. 무기를 장착하면 사거리가 늘어나요. 🔫 단총 카드를 눌러 장착하세요!'},
+  {hi:'.card[data-k="shot"]',only:'shot',target:3,done:(e,d)=>e==='played'&&d.k==='shot',text:'사거리 2가 되어 맞은편까지 닿아요! 연습 삼아 쏴 볼까요? 🔫 사격 카드를 누른 뒤, 빨갛게 깜빡이는 빈털터리 수지를 고르세요.'},
+  {hi:'.seat[data-pid="3"]',low:1,text:'명중! 수지는 엄폐 카드가 없어 피해를 입었어요. 사격은 보통 턴당 1번만 쓸 수 있어요. (데린저 무기나 쌍권총 레오는 예외)'},
+  {hi:'.card[data-k="jail"]',only:'jail',target:1,done:(e,d)=>e==='played'&&d.k==='jail',text:'⛓️ 감옥은 보안관이 아닌 1명에게 걸어요. 갇힌 사람은 자기 턴 시작에 판정을 해서 ♥가 아니면 턴을 통째로 건너뛰어요. 감옥 카드를 누르고 광부 톰을 고르세요.'},
+  {hi:'#endBtn',allowEnd:1,done:e=>e==='endTurn',text:'좋아요! 턴을 마칠 때 손패가 체력보다 많으면 남는 만큼 버려야 해요. 지금은 괜찮아요. [턴 종료 ▶]를 누르세요.'},
+  {on:(e,d)=>e==='turn'&&d.char.id==='tom',hi:'#log',low:1,text:'톰의 턴이에요. 감옥 판정을 지켜보세요! 판정은 덱 맨 위 카드를 뒤집어 문양(♠♥♦♣)으로 결과를 정해요. 결과는 오른쪽 기록에 나와요.'},
+  {on:(e,d)=>e==='turn'&&d.char.id==='suzi',hi:'.seat[data-pid="3"]',low:1,text:'톰은 탈옥에 실패해 턴을 건너뛰었어요. 이제 수지의 턴… 아까 맞은 수지가 반격할 것 같은데요?'},
+  {on:e=>e==='dodgeAsk',skip:(e,d)=>e==='mainPhase'&&isMe(d),done:e=>e==='dodged',text:'공격받았어요! 🧱 엄폐 카드가 있으면 사격 1발을 막을 수 있어요. [막는다]를 눌러 보세요.'},
+  {on:(e,d)=>e==='mainPhase'&&isMe(d),hi:'#log',low:1,text:'공격을 받을 때마다 이렇게 물어봐요. 체력이 0이 되면 쓰러지고 역할이 공개돼요. 무법자를 쓰러뜨리면 카드 3장 보상! 하지만 보안관이 부관을 쏘면 손패와 장비를 모두 잃으니 조심하세요.'},
+  {hi:'#helpBtn',text:'결투, 모래폭풍, 난사, 소매치기 같은 다른 카드와 캐릭터 능력은 📜 규칙에서 볼 수 있어요. 이제부터 컴퓨터들이 진짜로 움직입니다. 행운을 빌어요, 보안관!'},
+];
+function tutStep(){const T=G&&G.tut;return T&&!T.done&&T.shown?TUT_STEPS[T.i]:null;}
+async function tutHook(ev,d){
+  const T=G.tut;if(!T||T.done)return;
+  let s=TUT_STEPS[T.i];
+  if(s&&T.shown&&typeof s.done==='function'&&s.done(ev,d)){T.i++;T.shown=false;tutShow(null);}
+  while(!T.done){
+    s=TUT_STEPS[T.i];
+    if(!s){tutFinish();return;}
+    if(T.shown)return;
+    if(s.skip&&s.skip(ev,d)){T.i++;continue;}
+    if(s.on&&!s.on(ev,d))return;
+    T.shown=true;tutShow(s);
+    if(s.done)return;
+    const g=G;await new Promise(r=>T.next=r);if(g!==G)throw new Abort();
+    if(T.done)return;
+    T.i++;T.shown=false;tutShow(null);ev='_';
+  }
+}
+function tutShow(s){
+  if(HEADLESS)return;
+  const b=$('#tutBox');
+  if(!s){b.classList.add('hidden');tutHi();return;}
+  $('#tutNum').textContent=`🎓 튜토리얼 ${G.tut.i+1} / ${TUT_STEPS.length}`;
+  $('#tutText').textContent=s.text;
+  $('#tutNext').classList.toggle('hidden',!!s.done);
+  $('#tutNext').textContent=G.tut.i===TUT_STEPS.length-1?'시작하기 ▶':'다음 ▶';
+  b.classList.toggle('low',!!s.low);b.classList.remove('hidden');
+  SND('click');tutHi();
+}
+function tutHi(){
+  if(HEADLESS)return;
+  document.querySelectorAll('.tut-hi').forEach(e=>e.classList.remove('tut-hi'));
+  const s=tutStep();if(s&&s.hi)document.querySelectorAll(s.hi).forEach(e=>e.classList.add('tut-hi'));
+}
+function tutFinish(){
+  const T=G.tut;if(!T||T.done)return;
+  T.done=true;T.shown=false;tutShow(null);
+  log('🎓 튜토리얼 완료! 지금부터는 진짜 승부입니다.','g');
+  if(T.next)T.next();
+}
+function setupTutorial(){
+  const ids=['ben','tom','gino','suzi'],roles=['sheriff','outlaw','renegade','outlaw'];
+  G.players.forEach((p,i)=>{G.deck.push(...p.hand);p.hand=[];p.char=CHARS.find(c=>c.id===ids[i]);p.role=roles[i];p.maxHp=p.char.hp+(i===0?1:0);p.hp=p.maxHp;p.name=i===0?'나':p.char.name;});
+  const grab=k=>{const i=G.deck.findIndex(c=>c.k===k);return G.deck.splice(i,1)[0];};
+  const hands=[['shot','shot','cover','shortgun','canteen','jail'],['canteen','supply','disarm'],['canteen','steed','supply','scope'],['shot','steed','canteen','supply']];
+  hands.forEach((ks,i)=>G.players[i].hand=ks.map(grab));
+  shuffle(G.deck);
+  const top=[grab('storm'),grab('cover')],judgeCard=grab('canteen');judgeCard.suit='♠';judgeCard.rank=5;
+  G.deck.push(judgeCard,...top);
+  G.hostile=G.players.map(()=>0);
+  G.tut={i:0,shown:false,done:false,next:null};
+}
+
 // ===== 화면 =====
 const $=s=>HEADLESS?null:document.querySelector(s);
-function render(){if(HEADLESS||!G)return;renderTable();renderHand();renderBar();renderInfo();}
+function render(){if(HEADLESS||!G)return;renderTable();renderHand();renderBar();renderInfo();tutHi();}
 function me(){return G.players.find(p=>p.isHuman);}
 function cardHTML(c,cls=''){
   const d=DEF[c.k];const kind=d.bad?'badc':d.eq?'eqc':'';
-  return `<div class="card ${kind} ${cls}" data-id="${c.id}" title="${d.desc}"><span class="su ${isRed(c)?'red':''}">${sc(c)}</span><div class="ic">${d.icon}</div><div class="cn">${d.name}</div><div class="cd">${d.desc}</div></div>`;
+  return `<div class="card ${kind} ${cls}" data-id="${c.id}" data-k="${c.k}" title="${d.desc}"><span class="su ${isRed(c)?'red':''}">${sc(c)}</span><div class="ic">${d.icon}</div><div class="cn">${d.name}</div><div class="cd">${d.desc}</div></div>`;
 }
 function renderTable(){
   const m=me(),n=G.players.length;
@@ -708,10 +797,13 @@ function helpHTML(){
   <div class="opts"><button id="helpClose">닫기</button></div>`;
 }
 function showStart(){MUS('title');$('#endOv').classList.add('hidden');$('#startOv').classList.remove('hidden');}
-function startGame(){
-  const watch=$('#optWatch').checked;
+function startGame(tut){
+  tut=tut===true;const watch=!tut&&$('#optWatch').checked;
   if(watch&&+$('#speed').value>=700)$('#speed').value='300';
-  newGame({n:+$('#optN').value,diff:$('#optDiff').value,watch,delay:+$('#speed').value});
+  if(tut&&+$('#speed').value<300)$('#speed').value='700';
+  newGame({n:tut?4:+$('#optN').value,diff:$('#optDiff').value,watch,delay:+$('#speed').value});
+  if(tut)setupTutorial();
+  $('#tutBox').classList.add('hidden');
   $('#startOv').classList.add('hidden');$('#endOv').classList.add('hidden');$('#askOv').classList.add('hidden');
   const m=me();
   log('🌵 황야의 총잡이들 — 결투가 시작됩니다!','t');
@@ -721,7 +813,10 @@ function startGame(){
 }
 function init(){
   $('#poster').innerHTML=CHARS.map(c=>`<img src="${portrait(c,c.id==='ben')}" alt="${c.name}" title="${c.name}">`).join('');
-  $('#startBtn').onclick=startGame;
+  $('#startBtn').onclick=()=>startGame(false);
+  $('#tutBtn').onclick=()=>startGame(true);
+  $('#tutNext').onclick=()=>{if(G&&G.tut&&G.tut.next){const n=G.tut.next;G.tut.next=null;n();}};
+  $('#tutSkip').onclick=()=>{if(G)tutFinish();};
   $('#newBtn').onclick=showStart;
   $('#helpBtn').onclick=$('#helpBtn2').onclick=()=>{$('#helpBox').innerHTML=helpHTML();$('#helpClose').onclick=()=>$('#helpOv').classList.add('hidden');$('#helpOv').classList.remove('hidden');};
   $('#helpOv').onclick=e=>{if(e.target.id==='helpOv')e.target.classList.add('hidden');};
@@ -731,12 +826,17 @@ function init(){
   $('#sfxBtn').onclick=()=>{AUDIO.cycle('sfx');sndLabel();SND('click');};
   sndLabel();MUS('title');
   $('#speed').onchange=()=>{if(G)G.delay=+$('#speed').value;};
-  $('#endBtn').onclick=()=>{if(UI.mode==='play'&&UI.resolve)UI.resolve({type:'end'});};
+  $('#endBtn').onclick=()=>{const ts=tutStep();if(ts&&!ts.allowEnd){flash('❌ 말풍선의 안내를 먼저 따라 주세요.');return;}if(UI.mode==='play'&&UI.resolve)UI.resolve({type:'end'});};
   $('#cancelBtn').onclick=()=>{if(UI.mode==='target'){UI.mode='play';UI.sel=null;UI.targets=null;render();}};
   $('#hand').onclick=e=>{
     const el=e.target.closest('.card');if(!el||!G)return;
     const m=me();const c=m.hand.find(x=>x.id===+el.dataset.id);if(!c)return;
     if(UI.mode==='discard'){UI.resolve({card:c});return;}
+    const ts=tutStep();
+    if(ts&&!ts.done){flash('❌ 말풍선의 [다음 ▶]을 먼저 눌러 주세요.');return;}
+    if(ts&&ts.only&&c.k!==ts.only){flash(`❌ 지금은 ${DEF[ts.only].name} 카드를 눌러 주세요.`);return;}
+    if(ts&&!ts.only&&!ts.allowEnd&&ts.done){flash('❌ 말풍선의 안내를 따라 주세요.');return;}
+    if(ts&&ts.allowEnd){flash('❌ 지금은 [턴 종료 ▶]를 눌러 주세요.');return;}
     if(UI.mode!=='play'&&UI.mode!=='target')return;
     if(UI.mode==='target'&&UI.sel===c){UI.mode='play';UI.sel=null;UI.targets=null;render();return;}
     if(!canPlay(m,c)){flash('❌ '+cantReason(m,c));return;}
@@ -747,6 +847,8 @@ function init(){
   $('#table').onclick=e=>{
     const el=e.target.closest('.seat');if(!el||UI.mode!=='target')return;
     const p=G.players[+el.dataset.pid];
+    const ts=tutStep();
+    if(ts&&ts.target!=null&&p.id!==ts.target){flash(`❌ 지금은 ${G.players[ts.target].name}을(를) 골라 주세요.`);return;}
     if(UI.targets.includes(p))UI.resolve({type:'play',card:UI.sel,target:p});
     else flash('❌ 그 사람은 대상이 될 수 없어요.');
   };
