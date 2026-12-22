@@ -19,7 +19,7 @@ button:hover{background:#e8962f}
 button:active{transform:translate(3px,3px);box-shadow:inset -3px -3px 0 #8a4a14,inset 3px 3px 0 #f6b060}
 select{font:12px 'Dot12',monospace;padding:4px;border:3px solid var(--dk);border-radius:0;background:var(--paper);color:var(--ink)}
 input[type=checkbox]{width:16px;height:16px;vertical-align:middle;accent-color:#d9822b}
-header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--dk);border-bottom:3px solid #8a5228;flex-wrap:wrap}
+header{position:relative;z-index:60;display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--dk);border-bottom:3px solid #8a5228;flex-wrap:wrap}
 header h1{font-size:24px;line-height:1;margin:0;color:var(--gold);flex:1;white-space:nowrap;text-shadow:3px 3px 0 #7a2f1a}
 header label{color:var(--sand)}
 #main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;padding:12px;max-width:1300px;margin:0 auto}
@@ -108,6 +108,7 @@ header label{color:var(--sand)}
 <header>
   <h1>🤠 황야의 총잡이들</h1>
   <label>속도 <select id="speed"><option value="1200">느림</option><option value="700" selected>보통</option><option value="300">빠름</option><option value="60">매우 빠름</option></select></label>
+  <button id="bgmBtn"></button><button id="sfxBtn"></button>
   <button id="helpBtn">📜 규칙</button>
   <button id="newBtn">🔁 새 게임</button>
 </header>
@@ -139,6 +140,7 @@ header label{color:var(--sand)}
 <div id="endOv" class="overlay hidden"><div class="box" id="endBox"></div></div>
 
 <script src="pixeltext.js"></script>
+<script src="audio.js"></script>
 <script id="game">
 "use strict";
 const HEADLESS = typeof document === 'undefined';
@@ -194,6 +196,8 @@ const WIN_TEXT={law:'⭐ 보안관 팀 승리! 마을에 평화가 찾아왔습�
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function SND(n,gap=0.04){if(!HEADLESS&&window.AUDIO)AUDIO.sfx(n,0,gap);}
+function MUS(n){if(!HEADLESS&&window.AUDIO)AUDIO.music(n);}
 class GameOver{constructor(w){this.winner=w;}}
 class Abort{}
 let G=null, UID=0;
@@ -275,6 +279,7 @@ async function judge(p,good,what){
   const n=p.char.id==='claire'?2:1, cs=[];
   for(let i=0;i<n;i++){const c=flipCard();if(c)cs.push(c);}
   const pick=cs.find(good)||cs[0], ok=!!pick&&good(pick);
+  SND('flip');setTimeout(()=>SND(ok?'good':'bad'),180);
   log(`🎴 ${p.name} ${what} 판정: ${cs.map(sc).join(', ')||'없음'} → ${ok?'성공':'실패'}`);
   render();await wait(G.delay*0.6);
   return ok;
@@ -288,20 +293,21 @@ function noteHostile(src,t){
 async function damage(t,n,src){
   t.hp-=n;
   log(`💢 ${t.name} 피해 ${n} (체력 ${Math.max(0,t.hp)}/${t.maxHp})`,'d');
-  G.hitId=t.id;setTimeout(()=>{if(G)G.hitId=null;},450);
+  SND('hurt');G.hitId=t.id;setTimeout(()=>{if(G)G.hitId=null;},450);
   for(let k=0;k<n;k++){
     if(t.char.id==='tom'){drawCards(t,1);log(`${t.name}: [광부] 1장을 뽑습니다.`,'g');}
     if(t.char.id==='maya'&&src&&src!==t&&src.alive&&src.hand.length){const c=rnd(src.hand);src.hand.splice(src.hand.indexOf(c),1);t.hand.push(c);suziCheck(src);log(`${t.name}: [복수자] ${src.name}의 손패 1장을 빼앗습니다.`,'g');}
   }
   if(t.hp<=0&&alive().length>2){
-    while(t.hp<=0){const c=t.hand.find(x=>x.k==='canteen');if(!c)break;removeFromHand(t,c);t.hp+=1;log(`🥤 ${t.name}: 수통으로 버팁니다! (체력 ${t.hp})`,'g');}
+    while(t.hp<=0){const c=t.hand.find(x=>x.k==='canteen');if(!c)break;removeFromHand(t,c);t.hp+=1;SND('heal');log(`🥤 ${t.name}: 수통으로 버팁니다! (체력 ${t.hp})`,'g');}
   }
   render();
   if(t.hp<=0)await kill(t,src);
   await wait(G.delay*0.4);
 }
 async function kill(t,killer){
-  t.alive=false;t.hp=0;
+  t.alive=false;t.hp=0;SND('die');
+  if(alive().length<=3)MUS('showdown');
   log(`☠️ ${t.name} 쓰러짐! 정체는 ${ROLE_NAME[t.role]}`,'k');
   const cards=[...t.hand,...Object.values(t.eq),t.jail,t.keg].filter(Boolean);
   t.hand=[];t.eq={};t.jail=null;t.keg=null;
@@ -315,7 +321,7 @@ async function kill(t,killer){
   render();
   checkWin();
   if(killer&&killer.alive&&killer!==t){
-    if(t.role==='outlaw'){drawCards(killer,3);log(`💰 ${killer.name}: 무법자 현상금! 카드 3장.`,'g');}
+    if(t.role==='outlaw'){SND('coin');drawCards(killer,3);log(`💰 ${killer.name}: 무법자 현상금! 카드 3장.`,'g');}
     if(t.role==='deputy'&&killer.role==='sheriff'){
       G.discard.push(...killer.hand,...Object.values(killer.eq));killer.hand=[];killer.eq={};
       log(`😱 보안관이 부관을 쏘았습니다! 손패와 장비를 모두 잃습니다.`,'k');
@@ -332,13 +338,13 @@ function checkWin(){
 async function tryDodge(t,needed,src){
   let got=0;
   const vests=(t.eq.vest?1:0)+(t.char.id==='hanna'?1:0);
-  for(let v=0;v<vests&&got<needed;v++)if(await judge(t,c=>c.suit==='♥','조끼'))got++;
+  for(let v=0;v<vests&&got<needed;v++)if(await judge(t,c=>c.suit==='♥','조끼')){got++;SND('clang');}
   const rem=needed-got;
   if(rem>0){
     const covers=t.hand.filter(c=>c.k==='cover');
     if(covers.length>=rem){
       const use=t.isHuman?await ask('🔫 총알이 날아온다!',`${src.name}의 공격입니다. 엄폐 ${rem}장으로 막을까요? (보유 ${covers.length}장)`,[['🧱 막는다',true],['💢 그냥 맞는다',false]]):true;
-      if(use){covers.slice(0,rem).forEach(c=>removeFromHand(t,c));got=needed;log(`🧱 ${t.name}: 엄폐${rem>1?` ${rem}장`:''}!`);}
+      if(use){covers.slice(0,rem).forEach(c=>removeFromHand(t,c));got=needed;SND('ricochet');log(`🧱 ${t.name}: 엄폐${rem>1?` ${rem}장`:''}!`);}
     }else if(t.isHuman&&rem>0)log(`${t.name}: 막을 엄폐가 부족합니다…`);
   }
   if(got>=needed){if(t.char.id==='lia'){drawCards(t,1);log(`${t.name}: [사막여우] 1장을 뽑습니다.`,'g');}return true;}
@@ -353,7 +359,7 @@ async function discardShot(t,reason){
   if(!sh)return false;
   let use=true;
   if(t.isHuman)use=await ask(reason.title,`${reason.text} (사격 ${t.hand.filter(c=>c.k==='shot').length}장 보유)`,[['🔫 사격을 버린다',true],['💢 피해를 받는다',false]]);
-  if(use){removeFromHand(t,sh);log(`🔫 ${t.name}: 사격을 버립니다.`);}
+  if(use){removeFromHand(t,sh);log(`🔫 ${t.name}: 사격을 버립니다.`);SND('gun');}
   return use;
 }
 function pickOptions(t){
@@ -381,12 +387,14 @@ function takeFrom(t,v){
 }
 
 // ===== 카드 사용 =====
+const CARD_SND={shot:'gun',spray:'spray',storm:'wind',duel:'duel',canteen:'heal',fiesta:'heal',supply:'draw',goldrush:'coin',pickpocket:'swipe',disarm:'swipe',jail:'jail',keg:'fuse'};
 async function playCard(p,c,t){
   const i=p.hand.indexOf(c);if(i<0)return;
   p.hand.splice(i,1);
   const d=DEF[c.k];
   log(`${d.icon} ${p.name}: ${d.name}${t?' → '+t.name:''}`);
   if(t&&c.k!=='jail')noteHostile(p,t);
+  SND(CARD_SND[c.k]||(d.eq?'equip':'card'));
   render();
   switch(c.k){
     case 'shot':p.shotsUsed++;G.discard.push(c);await resolveShot(p,t);break;
@@ -429,18 +437,18 @@ async function takeTurn(p){
   if(p.keg){
     const k=p.keg;p.keg=null;
     const safe=await judge(p,c=>!(c.suit==='♠'&&c.rank>=2&&c.rank<=9),'화약통');
-    if(!safe){log(`💥 화약통 폭발! ${p.name}`,'k');G.discard.push(k);await damage(p,3,null);if(!p.alive)return;}
+    if(!safe){SND('boom');log(`💥 화약통 폭발! ${p.name}`,'k');G.discard.push(k);await damage(p,3,null);if(!p.alive)return;}
     else{const n=nextAlive(p);n.keg=k;log(`🛢️ 화약통이 ${n.name}에게 넘어갑니다.`);}
   }
   if(p.jail){
     const j=p.jail;p.jail=null;G.discard.push(j);
-    if(!(await judge(p,c=>c.suit==='♥','감옥 탈출'))){log(`⛓️ ${p.name}: 감옥에서 턴을 건너뜁니다.`);render();return;}
+    if(!(await judge(p,c=>c.suit==='♥','감옥 탈출'))){SND('jail');log(`⛓️ ${p.name}: 감옥에서 턴을 건너뜁니다.`);render();return;}
     log(`🔓 ${p.name}: 탈옥 성공!`,'g');
   }
   drawCards(p,1);const c2=drawCards(p,1)[0];
   if(p.char.id==='gino'&&c2&&isRed(c2)){drawCards(p,1);log(`${p.name}: [도박사] ${sc(c2)}! 1장 더.`,'g');}
   render();
-  if(p.isHuman)await humanPlay(p);else await aiPlay(p);
+  if(p.isHuman){SND('myturn');await humanPlay(p);}else await aiPlay(p);
   await discardPhase(p);
   render();
 }
@@ -464,6 +472,7 @@ function endGame(w){
   G.over=true;G.winner=w;G.current=null;UI.mode='idle';
   log(WIN_TEXT[w],'k');
   if(HEADLESS)return;
+  {const m=G.players.find(p=>p.isHuman);const team=m&&(m.role==='sheriff'||m.role==='deputy'?'law':m.role);MUS(null);setTimeout(()=>SND(!m||w===team?'victory':'defeat'),300);}
   render();
   const me=G.players.find(p=>p.isHuman);
   let res='';
@@ -681,7 +690,7 @@ function portrait(ch,star){
   return ptCache[key]=c.toDataURL();
 }
 function ptImg(p){return `<img class="pt" src="${portrait(p.char,p.role==='sheriff'&&(p.alive||G.over))}" alt="">`;}
-function flash(t){UI.flash=t;renderBar();clearTimeout(flash.tm);flash.tm=setTimeout(()=>{UI.flash=null;renderBar();},2200);}
+function flash(t){if(t.startsWith('❌'))SND('deny');UI.flash=t;renderBar();clearTimeout(flash.tm);flash.tm=setTimeout(()=>{UI.flash=null;renderBar();},2200);}
 
 function helpHTML(){
   const cards=Object.values(DEF).map(d=>`<tr><td>${d.icon} ${d.name}</td><td>${d.count}</td><td>${d.desc}</td></tr>`).join('');
@@ -698,7 +707,7 @@ function helpHTML(){
   <p>보안관은 체력 +1. 캐릭터 위에 마우스를 올리면 능력을 볼 수 있어요.</p>
   <div class="opts"><button id="helpClose">닫기</button></div>`;
 }
-function showStart(){$('#endOv').classList.add('hidden');$('#startOv').classList.remove('hidden');}
+function showStart(){MUS('title');$('#endOv').classList.add('hidden');$('#startOv').classList.remove('hidden');}
 function startGame(){
   const watch=$('#optWatch').checked;
   if(watch&&+$('#speed').value>=700)$('#speed').value='300';
@@ -707,6 +716,7 @@ function startGame(){
   const m=me();
   log('🌵 황야의 총잡이들 — 결투가 시작됩니다!','t');
   if(m)log(`당신의 역할은 ${ROLE_NAME[m.role]}입니다. ${ROLE_GOAL[m.role]}`,'g');
+  MUS(alive().length<=3?'showdown':'saloon');SND('start');
   renderLog();render();gameLoop();
 }
 function init(){
@@ -715,6 +725,11 @@ function init(){
   $('#newBtn').onclick=showStart;
   $('#helpBtn').onclick=$('#helpBtn2').onclick=()=>{$('#helpBox').innerHTML=helpHTML();$('#helpClose').onclick=()=>$('#helpOv').classList.add('hidden');$('#helpOv').classList.remove('hidden');};
   $('#helpOv').onclick=e=>{if(e.target.id==='helpOv')e.target.classList.add('hidden');};
+  const LV=['끔','작게','보통'];
+  const sndLabel=()=>{if(!window.AUDIO)return;$('#bgmBtn').textContent='🎵 음악: '+LV[AUDIO.get('bgm')];$('#sfxBtn').textContent='🔊 효과음: '+LV[AUDIO.get('sfx')];};
+  $('#bgmBtn').onclick=()=>{AUDIO.cycle('bgm');sndLabel();};
+  $('#sfxBtn').onclick=()=>{AUDIO.cycle('sfx');sndLabel();SND('click');};
+  sndLabel();MUS('title');
   $('#speed').onchange=()=>{if(G)G.delay=+$('#speed').value;};
   $('#endBtn').onclick=()=>{if(UI.mode==='play'&&UI.resolve)UI.resolve({type:'end'});};
   $('#cancelBtn').onclick=()=>{if(UI.mode==='target'){UI.mode='play';UI.sel=null;UI.targets=null;render();}};
@@ -726,7 +741,7 @@ function init(){
     if(UI.mode==='target'&&UI.sel===c){UI.mode='play';UI.sel=null;UI.targets=null;render();return;}
     if(!canPlay(m,c)){flash('❌ '+cantReason(m,c));return;}
     const t=validTargets(m,c);
-    if(t){UI.mode='target';UI.sel=c;UI.targets=t;render();}
+    if(t){SND('click');UI.mode='target';UI.sel=c;UI.targets=t;render();}
     else UI.resolve({type:'play',card:c});
   };
   $('#table').onclick=e=>{
