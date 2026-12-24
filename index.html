@@ -111,7 +111,7 @@ header label{color:var(--sand)}
 #log .g{color:#a8e07a}
 .overlay{position:fixed;inset:0;background:#120a05b8;backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:50;padding:12px;padding-top:calc(var(--hh,60px) + 12px);animation:fade .25s ease-out}
 @keyframes fade{from{opacity:0}}
-.box{background:linear-gradient(170deg,#fffaf0,#efdbb0);color:var(--ink);border:1px solid #6b4423;border-radius:18px;padding:22px;max-width:640px;width:100%;max-height:calc(100vh - var(--hh,60px) - 24px);overflow:auto;box-shadow:inset 0 0 0 4px #fff7,inset 0 0 0 5px #c9a060,0 20px 50px #000c;animation:pop .32s cubic-bezier(.2,.9,.3,1.25)}
+.box{background:linear-gradient(170deg,#fffaf0,#efdbb0);color:var(--ink);border:1px solid #6b4423;border-radius:18px;padding:22px;max-width:640px;width:100%;max-height:calc(100vh - var(--hh,60px) - 24px);max-height:calc(100dvh - var(--hh,60px) - 24px);overflow:auto;box-shadow:inset 0 0 0 4px #fff7,inset 0 0 0 5px #c9a060,0 20px 50px #000c;animation:pop .32s cubic-bezier(.2,.9,.3,1.25)}
 @keyframes pop{from{transform:scale(.88) translateY(14px);opacity:0}}
 .box h2{margin:0 0 10px;font-size:24px;line-height:1.2;color:#7a2f1a}
 .box h3{font-size:14px;color:#7a2f1a;margin:14px 0 6px}
@@ -169,7 +169,6 @@ header label{color:var(--sand)}
 .card .cd{font-size:11px}
 @media (max-width:720px){.card .art.pic{height:60px}.card.big .art.pic{height:62px}.card.huge .art.pic{height:110px}.card .art .ico{font-size:14px}}
 /* 전적 */
-#histOv{z-index:55}
 .box.wide{max-width:820px}
 button.gray{background:linear-gradient(#a09080,#706050);box-shadow:inset 0 1px 0 #d8c8b8,0 3px 0 #403020,0 5px 10px #0006}
 .stiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -202,6 +201,84 @@ button.gray{background:linear-gradient(#a09080,#706050);box-shadow:inset 0 1px 0
 .hpl.dead img{filter:grayscale(1);opacity:.7}
 .hpl .role.inl{font-size:10.5px;padding:0 6px}
 @media (max-width:720px){.stiles{grid-template-columns:repeat(2,1fr)}.hsub{font-size:11px}}
+
+/* 메인 화면 */
+#startOv{background:#120a05e0}
+.mbox{max-width:560px;text-align:center}
+.mlogo{font-size:38px;font-weight:900;line-height:1.15;margin:2px 0 2px}
+.mlogo .ttl{letter-spacing:2px}
+.msub{color:#7a4a2a;font-weight:700;margin-bottom:10px}
+.mdesc{margin:6px 0 12px;line-height:1.6}
+button.mbig{display:block;width:100%;font-size:19px;padding:14px;margin:8px 0;border-radius:14px}
+button.mbig.res{background:linear-gradient(#7ccf5a,#3a8a2a);box-shadow:inset 0 1px 0 #c8f0a0,0 3px 0 #1e5a12,0 5px 10px #0006}
+.msetup{display:flex;gap:6px 14px;flex-wrap:wrap;justify-content:center;align-items:center;background:#fff6dc;border:1px solid #d9b878;border-radius:12px;padding:8px 10px;margin-top:4px}
+.box .msetup label{margin:0;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.mgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:4px}
+.mgrid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;font-size:22px;border-radius:14px}
+.mgrid button span{font-size:13px;white-space:nowrap}
+/* 결과 화면 */
+.eh{margin:0 0 2px;font-size:26px;line-height:1.25;color:#7a2f1a}
+.esub{color:#6b4423;margin-bottom:8px}
+.eres{display:inline-block;font-size:18px;font-weight:900;padding:4px 18px;border-radius:99px;color:#fff;margin:2px 0 8px}
+.eres.win{background:linear-gradient(#5cc04a,#2e8a2a)}.eres.lose{background:linear-gradient(#9a8a7a,#6a5a4a)}
+.estat{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.estat span{background:#fff6dc;border:1px solid #d9b878;border-radius:99px;padding:2px 10px;font-size:12.5px;white-space:nowrap}
+.elist{display:flex;flex-direction:column;gap:5px}
+.erow{display:grid;grid-template-columns:44px minmax(0,1fr) auto 46px;gap:8px;align-items:center;background:#fff6dc;border:1px solid #d9b878;border-radius:12px;padding:5px 8px}
+.erow.won{background:linear-gradient(90deg,#fff0b8,#fff6dc 60%);border-color:#e0b040}
+.erow.me{box-shadow:0 0 0 2px var(--gold)}
+.erow .pt{width:44px;height:44px;border-radius:50%;border:2px solid #8a5a2a}
+.erow.dead .pt{filter:grayscale(1);opacity:.75}
+.erow .en{min-width:0;line-height:1.3}
+.erow .en b,.erow .en span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.erow .en span{font-size:12px;color:#6b4423}
+.erow .role.inl{white-space:nowrap;font-size:12px;padding:2px 8px}
+.erow .est{text-align:right;white-space:nowrap;font-weight:700;font-size:13px}
+.hpl span:last-child,.hpl>b{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hchar div{min-width:0}.hchar b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 도감 */
+.dtabs{display:flex;gap:6px;margin:0 0 12px}
+.dtabs button{flex:1;background:linear-gradient(#d8c0a0,#a88a68);box-shadow:inset 0 1px 0 #f0e0c8,0 3px 0 #5a4028,0 5px 10px #0004}
+.dtabs button.on{background:linear-gradient(#eba455,#b8662a);box-shadow:inset 0 1px 0 #ffd9a0,0 3px 0 #6a3412,0 5px 10px #0006}
+.dchars{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.dch{display:flex;gap:10px;background:#fff6dc;border:1px solid #d9b878;border-radius:14px;padding:8px;line-height:1.5}
+.dch img{width:84px;height:84px;border-radius:12px;border:2px solid #8a5a2a;object-fit:cover;flex:none;box-shadow:0 3px 8px #0005}
+.dch .dn{font-weight:900;font-size:15px;color:#7a2f1a}
+.dch .dh{font-size:12.5px;color:#a02a1a}
+.dch .da{font-size:13px}
+.dch .dr{font-size:11.5px;color:#7a5a3a}
+.dgh{margin:14px 0 6px;color:#7a2f1a;font-weight:900}
+.dcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.dcard{display:flex;gap:10px;align-items:center;background:#fff6dc;border:1px solid #d9b878;border-radius:14px;padding:8px;line-height:1.5}
+.dcard .card{flex:none;width:96px;height:134px;font-size:10px;padding:4px;cursor:default}
+.dcard .card .art,.dcard .card .art.pic{height:64px;margin-top:12px;font-size:30px}
+.dcard .card .cn{font-size:11.5px;margin-top:3px}
+.dcard .card .cd,.dcard .card .su{display:none}
+.dcard .dn{font-weight:900;font-size:15px;color:#7a2f1a}
+.dcard .dm{font-size:11.5px;color:#7a5a3a}
+.dcard .dd{font-size:13px}
+.droles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.drole{background:#fff6dc;border:1px solid #d9b878;border-radius:14px;padding:10px 12px;line-height:1.6}
+.drole .dm{font-size:12px;color:#7a5a3a}
+@media (max-width:720px){
+ .mlogo{font-size:28px}
+ .mgrid{gap:5px}
+ .mgrid button{font-size:20px;padding:10px 2px;gap:4px}
+ .mgrid button span{font-size:11.5px}
+ .mbox{padding:14px}
+ button.mbig{font-size:17px;padding:12px}
+ .mbox .poster img{width:38px;height:38px}
+ .mbox .poster{gap:4px;padding:8px}
+ .mdesc{font-size:13px}
+ .eh{font-size:20px}
+ .erow{grid-template-columns:38px minmax(0,1fr) auto 38px;gap:6px;padding:4px 6px}
+ .erow .pt{width:38px;height:38px}
+ .erow .role.inl{font-size:11px;padding:1px 6px}
+ .erow .est{font-size:12px}
+ .dcard .card{width:80px;height:112px}
+ .dcard .card .art,.dcard .card .art.pic{height:52px}
+ .dch img{width:68px;height:68px}
+}
 /* 자리 표시: 원, 거리 배지 */
 button,.card,.seat,#myinfo{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .ring{position:absolute;border:2px dashed #f3dfb03a;border-radius:50%;pointer-events:none}
@@ -251,9 +328,14 @@ button,.card,.seat,#myinfo{touch-action:manipulation;-webkit-tap-highlight-color
 @media (max-width:950px){#main{grid-template-columns:minmax(0,1fr)}#side{height:300px}}
 @media (max-width:720px){
  header{gap:5px;padding:6px 8px}
- header h1{font-size:19px;flex:1 1 auto}
- header button{padding:7px 9px;font-size:12.5px}
- header select{padding:4px 4px;font-size:12.5px}
+ header{flex-wrap:nowrap}
+ header h1{font-size:17px;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis}
+ header h1 .em{display:none}
+ header button{padding:7px 8px;font-size:14px;flex:none}
+ header select{padding:4px 2px;font-size:12px;flex:none;max-width:84px}
+ header .lvl{display:none}
+ header label{flex:none}
+ header button.off{filter:grayscale(1) brightness(.8)}
  .bl{display:none}
  #main{padding:6px;gap:8px}
  #tinfo{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;font-size:11px;font-weight:700;color:#f3dfb0;text-shadow:0 1px 3px #000;margin:-2px 0 -4px}
@@ -261,7 +343,15 @@ button,.card,.seat,#myinfo{touch-action:manipulation;-webkit-tap-highlight-color
  #tinfo .lg-n{opacity:.75}
  #center .lastp,#center .rnd,#center .legend{display:none}
  #center{top:46%}
- #table{height:clamp(330px,calc(100svh - var(--hh,56px) - 232px),540px);border-width:7px;border-radius:26px}
+ #table{height:var(--tbh,clamp(330px,calc(100svh - var(--hh,56px) - 232px),540px));border-width:7px;border-radius:26px}
+ #handArea{order:3}
+ #side{order:4;height:auto}
+ #log{max-height:300px}
+ #msg{flex:1;font-size:12.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ #bar{flex-wrap:nowrap;height:36px}
+ #bar button{white-space:nowrap;flex:none}
+ #hand{min-height:167px}
+ .dk{display:none}
  #table[data-n="6"] .seat,#table[data-n="7"] .seat{width:26%}
  #table[data-n="6"] .seat .pt,#table[data-n="7"] .seat .pt{width:34px;height:34px}
  #table::before{border-radius:19px}
@@ -269,8 +359,8 @@ button,.card,.seat,#myinfo{touch-action:manipulation;-webkit-tap-highlight-color
  .seat .pt{width:40px;height:40px;border-width:2px;align-self:center}
  .seat .si{width:100%}
  .seat .nm{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- .role{float:none;position:absolute;left:3px;top:3px;margin:0;padding:1px 4px;font-size:10px;line-height:1.2}
- .role em{display:none}
+ .seat .role{float:none;position:absolute;left:3px;top:3px;margin:0;padding:1px 4px;font-size:10px;line-height:1.2}
+ .seat .role em{display:none}
  .seat .dist{left:auto;right:3px;top:3px;transform:none;min-width:22px;height:22px;font-size:12px}
  .hp{font-size:11px;letter-spacing:0;line-height:1.15}
  .eqs{line-height:1.1}
@@ -325,7 +415,9 @@ button,.card,.seat,#myinfo{touch-action:manipulation;-webkit-tap-highlight-color
  #hand{padding-top:11px}
  #bar{min-height:30px}
  #bar button{padding:6px 10px}
- #table{height:clamp(320px,calc(100svh - var(--hh,56px) - 218px),540px)}
+ #table{height:var(--tbh,clamp(320px,calc(100svh - var(--hh,56px) - 218px),540px))}
+ #hand{min-height:143px}
+ #bar{height:32px}
  .seat{padding:4px 3px 3px;font-size:10.5px}
  .seat .pt,#table[data-n="6"] .seat .pt,#table[data-n="7"] .seat .pt{width:30px;height:30px}
  .seat .nm{font-size:11.5px}
@@ -333,17 +425,19 @@ button,.card,.seat,#myinfo{touch-action:manipulation;-webkit-tap-highlight-color
  .seat .dist{min-width:20px;height:20px;font-size:11px}
 }
 @media (max-width:400px){#tinfo .lg-n{display:none}#tinfo{font-size:10.5px}}
+@media (max-width:440px){header h1 .ttl{display:none}header h1 .em{display:inline}header h1{font-size:22px}header{justify-content:space-between}}
 </style>
 </head>
 <body>
 <header>
-  <h1>🤠 <span class="ttl">황야의 총잡이들</span></h1>
+  <h1><span class="em">🤠 </span><span class="ttl">황야의 총잡이들</span></h1>
   <label><span class="bl">속도 </span><select id="speed" title="속도"><option value="2000">느림</option><option value="1200" selected>보통</option><option value="650">빠름</option><option value="200">매우 빠름</option></select></label>
   <button id="bgmBtn"></button><button id="sfxBtn"></button>
-  <button id="achBtn" title="업적">🏆<span class="bl"> 업적</span></button>
-  <button id="histBtn" title="전적">📊<span class="bl"> 전적</span></button>
+  <button id="achBtn" class="dk" title="업적">🏆<span class="bl"> 업적</span></button>
+  <button id="histBtn" class="dk" title="전적">📊<span class="bl"> 전적</span></button>
+  <button id="dexBtn" title="도감">📖<span class="bl"> 도감</span></button>
   <button id="helpBtn" title="규칙">📜<span class="bl"> 규칙</span></button>
-  <button id="newBtn" title="새 게임">🔁<span class="bl"> 새 게임</span></button>
+  <button id="homeBtn" title="메인 화면">🏠<span class="bl"> 메인</span></button>
 </header>
 <div id="main">
   <div id="tinfo"></div>
@@ -359,14 +453,25 @@ button,.card,.seat,#myinfo{touch-action:manipulation;-webkit-tap-highlight-color
 </div>
 
 <div id="startOv" class="overlay">
-  <div class="box">
-    <h2>🤠 황야의 총잡이들</h2>
+  <div class="box mbox">
+    <div class="mlogo">🤠 <span class="ttl">황야의 총잡이들</span></div>
+    <div class="msub">숨겨진 역할 서부 카드 결투</div>
     <div class="poster" id="poster"></div>
-    <p>숨겨진 역할을 가진 총잡이들이 모래 먼지 날리는 마을에서 맞붙습니다. 누가 아군이고 누가 적인지, 행동을 보고 추리하세요!</p>
-    <label>인원 <select id="optN"><option>4</option><option selected>5</option><option>6</option><option>7</option></select> 명 (나 + 컴퓨터)</label>
-    <label>컴퓨터 난이도 <select id="optDiff"><option value="easy">쉬움</option><option value="normal" selected>보통</option></select></label>
-    <label><input type="checkbox" id="optWatch"> 관전 모드 (컴퓨터끼리만 대전)</label>
-    <div class="opts"><button id="startBtn">게임 시작</button><button id="tutBtn">🎓 튜토리얼</button><button id="achBtn2">🏆 업적</button><button id="histBtn2">📊 전적</button><button id="helpBtn2">📜 규칙 보기</button></div>
+    <p class="mdesc">총잡이들이 모래 먼지 날리는 마을에서 맞붙습니다. 누가 아군이고 누가 적인지, 행동을 보고 추리하세요!</p>
+    <button id="resumeBtn" class="mbig res hidden">▶ 이어하기</button>
+    <div class="msetup">
+      <label>인원 <select id="optN"><option>4</option><option selected>5</option><option>6</option><option>7</option></select> 명</label>
+      <label>난이도 <select id="optDiff"><option value="easy">쉬움</option><option value="normal" selected>보통</option></select></label>
+      <label><input type="checkbox" id="optWatch"> 관전 모드</label>
+    </div>
+    <button id="startBtn" class="mbig">🤠 새 게임 시작</button>
+    <div class="mgrid">
+      <button id="tutBtn">🎓<span>튜토리얼</span></button>
+      <button id="dexBtn2">📖<span>도감</span></button>
+      <button id="histBtn2">📊<span>전적</span></button>
+      <button id="achBtn2">🏆<span>업적</span></button>
+      <button id="helpBtn2">📜<span>규칙</span></button>
+    </div>
   </div>
 </div>
 <div id="askOv" class="overlay hidden"><div class="box"><h2 id="askTitle"></h2><div id="askText"></div><div class="opts" id="askOpts"></div></div></div>
@@ -375,6 +480,7 @@ button,.card,.seat,#myinfo{touch-action:manipulation;-webkit-tap-highlight-color
 <div id="achOv" class="overlay hidden"><div class="box" id="achBox"></div></div>
 <div id="histOv" class="overlay hidden"><div class="box wide" id="histBox"></div></div>
 <div id="infoOv" class="overlay hidden"><div class="box" id="infoBox"></div></div>
+<div id="dexOv" class="overlay hidden"><div class="box wide" id="dexBox"></div></div>
 <div id="fx"></div>
 <div id="toasts"></div>
 <div id="endOv" class="overlay hidden"><div class="box" id="endBox"></div></div>
@@ -626,7 +732,7 @@ class Abort{}
 let G=null, UID=0;
 const UI={mode:'idle',sel:null,targets:null,resolve:null,seen:new Map(),infoPid:null};
 
-async function wait(ms){const g=G;if(ms>0)await sleep(ms);else await null;if(g!==G)throw new Abort();}
+async function wait(ms){const g=G;if(ms>0)await sleep(ms);else await null;while(UI.pause&&g===G)await sleep(150);if(g!==G)throw new Abort();}
 function cn(c){return DEF[c.k].name;}
 function sc(c){return `${c.suit}${RANKS[c.rank]}`;}
 function isRed(c){return c.suit==='♥'||c.suit==='♦';}
@@ -912,14 +1018,17 @@ function endGame(w){
   if(HEADLESS)return;
   {const m=G.players.find(p=>p.isHuman);const team=m&&(m.role==='sheriff'||m.role==='deputy'?'law':m.role);MUS(null);setTimeout(()=>SND(!m||w===team?'victory':'defeat'),300);if(m&&w===team)fxConfetti();}
   render();
-  const me=G.players.find(p=>p.isHuman);
-  let res='';
-  if(me){const team=me.role==='sheriff'||me.role==='deputy'?'law':me.role;res=w===team?'<h3>🏆 당신의 승리!</h3>':'<h3>😵 패배…</h3>';}
-  const rows=G.players.map(p=>`<tr><td>${ptImg(p)}${p.name}</td><td>${p.char.name}</td><td>${ROLE_NAME[p.role]}</td><td>${p.alive?'생존 ('+p.hp+')':'☠️'}</td></tr>`).join('');
+  const m=G.players.find(p=>p.isHuman),teamOf=p=>p.role==='sheriff'||p.role==='deputy'?'law':p.role;
+  const [wh,ws]=WIN_TEXT[w].split(/!\s*/);
+  const res=m?(w===teamOf(m)?'<div class="eres win">🏆 당신의 승리!</div>':'<div class="eres lose">😵 패배…</div>'):'';
+  const stat=[`🔁 ${G.round}라운드`,`👥 ${G.players.length}인`];
+  if(m)stat.push(`💀 내 처치 ${G.stat.kills}`,`🩸 받은 피해 ${G.stat.dmg}`,`🧱 회피 ${G.stat.dodges}`);
+  const rows=G.players.map(p=>{const won=w!=='draw'&&teamOf(p)===w;
+    return `<div class="erow${p.isHuman?' me':''}${p.alive?'':' dead'}${won?' won':''}">${ptImg(p)}<div class="en"><b>${p.char.name}</b><span>${p.isHuman?'나':'컴퓨터'}${won?' · 🏆 승리 팀':''}</span></div><span class="role inl ${p.role}">${ROLE_NAME[p.role]}</span><span class="est">${p.alive?'❤ '+Math.max(0,p.hp):'☠️'}</span></div>`;}).join('');
   const na=G.newAch.length?`<p><b>🏆 이번 판에 달성한 업적:</b> ${G.newAch.map(id=>ACH.find(a=>a.id===id).name).join(', ')}</p>`:'';
-  $('#endBox').innerHTML=`<h2>${WIN_TEXT[w]}</h2>${res}${na}<table><tr><th>플레이어</th><th>캐릭터</th><th>역할</th><th>상태</th></tr>${rows}</table><div class="opts"><button id="againBtn">🔁 다시 하기</button><button id="histBtn3">📊 전적 보기</button><button id="viewBtn">테이블 보기</button></div>`;
-  $('#againBtn').onclick=showStart;$('#histBtn3').onclick=showHist;$('#viewBtn').onclick=()=>$('#endOv').classList.add('hidden');
-  $('#endOv').classList.remove('hidden');
+  $('#endBox').innerHTML=`<h2 class="eh">${wh}!</h2>${ws?`<div class="esub">${ws}</div>`:''}${res}<div class="estat">${stat.map(x=>`<span>${x}</span>`).join('')}</div>${na}<div class="elist">${rows}</div><div class="opts"><button id="againBtn">🔁 다시 하기</button><button id="homeBtn2">🏠 메인 화면</button><button id="histBtn3">📊 전적</button><button id="viewBtn" class="gray">테이블 보기</button></div>`;
+  $('#againBtn').onclick=()=>startGame(false);$('#homeBtn2').onclick=showStart;$('#histBtn3').onclick=showHist;$('#viewBtn').onclick=()=>$('#endOv').classList.add('hidden');
+  openOv('#endOv');
 }
 
 // ===== 사람 플레이어 =====
@@ -954,7 +1063,7 @@ function ask(title,text,opts){
     $('#askTitle').textContent=title;$('#askText').textContent=text;
     const box=$('#askOpts');box.innerHTML='';
     opts.forEach(([label,v])=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{$('#askOv').classList.add('hidden');res(v);};box.appendChild(b);});
-    $('#askOv').classList.remove('hidden');
+    openOv('#askOv');
   });
 }
 
@@ -1101,7 +1210,7 @@ function achHTML(){
     `<div class="opts"><button id="achClose">닫기</button></div>`;
 }
 function showAch(){
-  $('#achBox').innerHTML=achHTML();$('#achOv').classList.remove('hidden');
+  $('#achBox').innerHTML=achHTML();openOv('#achOv');
   $('#achClose').onclick=()=>$('#achOv').classList.add('hidden');
   $('#achBox').querySelectorAll('.ach.got').forEach(el=>el.onclick=()=>{const d=new Date(ACHS.got[el.dataset.id]),ad=el.querySelector('.ad');
     const z=x=>String(x).padStart(2,'0');ad.textContent=`달성: ${d.getFullYear()}.${z(d.getMonth()+1)}.${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`;ad.classList.toggle('hidden');});
@@ -1150,7 +1259,7 @@ function histHTML(){
     <div class="opts"><button id="histClose">닫기</button><button id="histClear" class="gray">기록 지우기</button></div>`;
 }
 function showHist(){
-  $('#histBox').innerHTML=histHTML();$('#histOv').classList.remove('hidden');
+  $('#histBox').innerHTML=histHTML();openOv('#histOv');
   $('#histClose').onclick=()=>$('#histOv').classList.add('hidden');
   const cl=$('#histClear');
   if(cl)cl.onclick=()=>{if(!cl.dataset.sure){cl.dataset.sure=1;cl.textContent='정말 지울까요? 한 번 더 누르세요';setTimeout(()=>{if(cl.isConnected){delete cl.dataset.sure;cl.textContent='기록 지우기';}},3000);return;}
@@ -1367,7 +1476,7 @@ function showInfo(p){
     <h3>장비 · 놓인 카드</h3><ul class="ilist">${eqs.join('')||'<li>없음</li>'}</ul>
     <div class="opts"><button id="infoClose">닫기</button></div>`;
   $('#infoClose').onclick=hideInfo;
-  $('#infoOv').classList.remove('hidden');
+  openOv('#infoOv');
 }
 function hideInfo(){UI.infoPid=null;if(!HEADLESS)$('#infoOv').classList.add('hidden');}
 
@@ -1386,6 +1495,11 @@ function cardHTML(c,cls='',st=''){
   return `<div class="card ${cardKind(c.k)} ${cls}" data-id="${c.id}" data-k="${c.k}" title="${d.desc}"${st?` style="${st}"`:''}><span class="su ${isRed(c)?'red':''}">${sc(c)}</span>${tg?`<span class="tg">${tg}</span>`:''}${ARTS.card[c.k]?`<div class="art pic"><img class="cimg" src="${ARTS.card[c.k]}" alt="">${GUN_ART[c.k]?'':`<span class="ico">${d.icon}</span>`}</div>`:`<div class="art">${GUN_ART[c.k]&&!HEADLESS?`<img src="${gunUrl(c.k)}" alt="">`:`<span>${d.icon}</span>`}</div>`}<div class="cn">${d.name}</div><div class="cd">${d.desc}</div></div>`;
 }
 const LEGEND=`<div class="legend"><b class="dist in">2</b> 내가 쏠 수 있음 <b class="dist">⚠3</b> 나를 쏠 수 있음 <span class="lg-n">(숫자 = 나와의 거리)</span></div>`;
+function fitMobile(mob){  // 휴대폰: 헤더 + 테이블 + 손패가 한 화면에 들어가도록 테이블 높이를 맞춤
+  const r=document.documentElement;if(!mob){r.style.removeProperty('--tbh');return;}
+  const tb=$('#table'),top=tb.getBoundingClientRect().top+scrollY,ha=$('#handArea').offsetHeight;
+  r.style.setProperty('--tbh',Math.round(Math.max(290,Math.min(700,innerHeight-top-ha-8)))+'px');
+}
 function renderTable(){
   const m=me(),n=G.players.length;
   const top=G.discard[G.discard.length-1];
@@ -1393,6 +1507,7 @@ function renderTable(){
   const mA=m&&m.alive&&!G.over;
   let html=`<div class="ring" style="left:${50-rx}%;top:${50-ry}%;width:${2*rx}%;height:${2*ry}%"></div><div id="center"><div class="piles"><div class="pile deck cback"><div class="dn">${G.deck.length}</div><div>덱</div></div>${top?cardHTML(top,'big'):'<div class="pile empty">버린 더미</div>'}</div><div class="lastp">${G.lastPlay||''}</div><div class="rnd">라운드 ${G.round} · 덱 ${G.deck.length}장</div>${mA?LEGEND:''}</div>`;
   $('#tinfo').innerHTML=`<span class="rnd">라운드 ${G.round} · 덱 ${G.deck.length}장</span>${mA?LEGEND:''}`;
+  fitMobile(mob);
   G.players.forEach((p,i)=>{
     const a=(90+i*360/n)*Math.PI/180,x=50+rx*Math.cos(a),y=50+ry*Math.sin(a);
     const showRole=p.role==='sheriff'||!p.alive||p.isHuman||G.over||G.opts.watch;
@@ -1417,12 +1532,13 @@ function renderTable(){
     ss.forEach((s,i)=>{const a=(90+i*360/n)*Math.PI/180;s.style.left=(50+RX*Math.cos(a))+'%';s.style.top=(50+RY*Math.sin(a))+'%';});
     const rg=tb.querySelector('.ring');Object.assign(rg.style,{left:(50-RX)+'%',top:(50-RY)+'%',width:2*RX+'%',height:2*RY+'%'});}tb.style.setProperty('--ph1',-(now%1600)+'ms');tb.style.setProperty('--ph2',-(now%800)+'ms');
 }
+const HAND_ORD=Object.fromEntries(['shot','duel','spray','storm','cover','canteen','fiesta','pickpocket','disarm','supply','goldrush','derringer','shortgun','carbine','rifle','sniper','steed','scope','vest','jail','keg'].map((k,i)=>[k,i]));
 function renderHand(){
   const m=me(),h=$('#hand');
   if(!m){h.innerHTML='<div style="padding:20px">👀 관전 모드입니다. 컴퓨터들의 대결을 지켜보세요.</div>';return;}
   if(!m.alive){h.innerHTML='<div style="padding:20px">☠️ 당신은 쓰러졌습니다. 남은 결투를 지켜보세요. (상단 속도 조절 가능)</div>';return;}
   const now=performance.now();let ni=0;
-  h.innerHTML=m.hand.map(c=>{
+  h.innerHTML=m.hand.slice().sort((a,b)=>HAND_ORD[a.k]-HAND_ORD[b.k]||a.id-b.id).map(c=>{
     let cls='';
     if(UI.mode==='play'||UI.mode==='target')cls=canPlay(m,c)?'playable':'dim';
     if(UI.mode==='target'&&UI.sel===c)cls+=' sel';
@@ -1570,9 +1686,35 @@ function helpHTML(){
   <p>보안관은 체력 +1. 게임 중 캐릭터 자리를 누르면 능력, 장비, 거리를 자세히 볼 수 있어요.</p>
   <div class="opts"><button id="helpClose">닫기</button></div>`;
 }
-function showStart(){MUS('title');$('#endOv').classList.add('hidden');$('#startOv').classList.remove('hidden');}
+function openOv(id){const el=$(id);if(el.classList.contains('hidden')){document.body.appendChild(el);el.classList.remove('hidden');}}
+const DEX_GROUPS=[['💥 공격',['shot','duel','spray','storm']],['🛡 방어 · 회복',['cover','canteen','fiesta']],['🃏 특수',['pickpocket','disarm','supply','goldrush']],['🎯 무기',['derringer','shortgun','carbine','rifle','sniper']],['🐎 장비',['steed','scope','vest']],['⛓️ 방해',['jail','keg']]];
+function dexHTML(tab){
+  const tabs=[['ch','🤠 캐릭터'],['card','🃏 카드'],['role','🎭 역할']].map(([k,l])=>`<button data-tab="${k}"${k===tab?' class="on"':''}>${l}</button>`).join('');
+  let body='';
+  if(tab==='ch')body=`<div class="dchars">${CHARS.map(c=>{const l=HIST.filter(h=>h.ch===c.id),w=l.filter(h=>h.win).length;
+    return `<div class="dch"><img src="${portrait(c)}" alt=""><div><div class="dn">${c.name}</div><div class="dh">${'❤'.repeat(c.hp)} 체력 ${c.hp}</div><div class="da">${c.ab}</div><div class="dr">${l.length?`내 전적 ${l.length}판 ${w}승`:'아직 플레이하지 않음'}</div></div></div>`;}).join('')}</div><p class="hsub">보안관이 되면 체력이 1 늘어나요.</p>`;
+  else if(tab==='card')body=DEX_GROUPS.map(([g,ks])=>`<div class="dgh">${g}</div><div class="dcards">${ks.map(k=>{const d=DEF[k];
+    const kind=d.bad?'방해 카드 · 다른 사람 앞에 놓임':d.eq==='weapon'?`무기 · 사거리 ${d.range}`:d.eq?'장비 · 내 앞에 놓임':'한 번 쓰고 버림';
+    return `<div class="dcard">${cardHTML({id:0,k,suit:'',rank:0})}<div><div class="dn">${GUN_ART[k]?'':d.icon+' '}${d.name}</div><div class="dm">${kind} · 덱에 ${d.count}장</div><div class="dd">${d.desc}</div></div></div>`;}).join('')}</div>`).join('');
+  else body=`<div class="droles">${['sheriff','deputy','outlaw','renegade'].map(r=>`<div class="drole"><span class="role inl ${r}">${ROLE_NAME[r]}</span><div>${ROLE_GOAL[r]}</div><div class="dm">인원별 수: ${[4,5,6,7].map(n=>`${n}인 ${ROLE_TABLE[n].filter(x=>x===r).length}명`).join(' · ')}</div></div>`).join('')}</div>
+    <p class="hsub">보안관만 처음부터 공개되고, 나머지 역할은 쓰러질 때 공개돼요.</p>`;
+  return `<h2>📖 도감</h2><div class="dtabs">${tabs}</div>${body}<div class="opts"><button id="dexClose">닫기</button></div>`;
+}
+function showDex(tab='ch'){
+  $('#dexBox').innerHTML=dexHTML(tab);$('#dexBox').scrollTop=0;openOv('#dexOv');
+  $('#dexClose').onclick=()=>$('#dexOv').classList.add('hidden');
+  $('#dexBox').querySelectorAll('.dtabs button').forEach(b=>b.onclick=()=>showDex(b.dataset.tab));
+}
+const inGame=()=>G&&!G.over;
+function showStart(){
+  MUS('title');$('#endOv').classList.add('hidden');hideInfo();
+  UI.pause=inGame();$('#resumeBtn').classList.toggle('hidden',!inGame());
+  $('#startBtn').textContent=inGame()?'🤠 새 게임 시작 (지금 게임은 끝남)':'🤠 새 게임 시작';
+  openOv('#startOv');
+}
+function resumeGame(){UI.pause=false;$('#startOv').classList.add('hidden');MUS(alive().length<=3?'showdown':'saloon');}
 function startGame(tut){
-  tut=tut===true;const watch=!tut&&$('#optWatch').checked;
+  tut=tut===true;const watch=!tut&&$('#optWatch').checked;UI.pause=false;
   if(tut&&+$('#speed').value<650)$('#speed').value='1200';
   newGame({n:tut?4:+$('#optN').value,diff:$('#optDiff').value,watch,delay:+$('#speed').value});
   if(tut)setupTutorial();
@@ -1583,7 +1725,7 @@ function startGame(tut){
   if(m)log(`당신의 역할은 ${ROLE_NAME[m.role]}입니다. ${ROLE_GOAL[m.role]}`,'g');
   log('🔍 캐릭터 자리를 누르면 능력과 상태를 자세히 볼 수 있어요.');
   MUS(alive().length<=3?'showdown':'saloon');SND('start');
-  renderLog();render();gameLoop();
+  scrollTo(0,0);renderLog();render();gameLoop();
 }
 function init(){
   if(ARTS.bg){document.body.style.backgroundImage=`linear-gradient(#140c2840,#1c100960 60%,#1c1009c0),url(${ARTS.bg})`;document.body.style.backgroundSize='cover';document.body.style.backgroundPosition='center';}
@@ -1594,6 +1736,9 @@ function init(){
   $('#startBtn').onclick=()=>startGame(false);
   $('#tutBtn').onclick=()=>startGame(true);
   $('#achBtn').onclick=$('#achBtn2').onclick=showAch;
+  $('#dexBtn').onclick=$('#dexBtn2').onclick=()=>showDex();
+  $('#dexOv').onclick=e=>{if(e.target.id==='dexOv')e.target.classList.add('hidden');};
+  $('#resumeBtn').onclick=resumeGame;
   $('#histBtn').onclick=$('#histBtn2').onclick=showHist;
   $('#histOv').onclick=e=>{if(e.target.id==='histOv')e.target.classList.add('hidden');};
   $('#achOv').onclick=e=>{if(e.target.id==='achOv')e.target.classList.add('hidden');};
@@ -1603,11 +1748,13 @@ function init(){
     delete b.dataset.sure;b.textContent='튜토리얼 끝내기';if(G)tutFinish();};
   const setHH=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');
   setHH();let rsz=0;addEventListener('resize',()=>{setHH();clearTimeout(rsz);rsz=setTimeout(()=>{if(G)render();},120);});
-  $('#newBtn').onclick=showStart;
-  $('#helpBtn').onclick=$('#helpBtn2').onclick=()=>{$('#helpBox').innerHTML=helpHTML();$('#helpClose').onclick=()=>$('#helpOv').classList.add('hidden');$('#helpOv').classList.remove('hidden');};
+  $('#homeBtn').onclick=showStart;
+  $('#helpBtn').onclick=$('#helpBtn2').onclick=()=>{$('#helpBox').innerHTML=helpHTML();$('#helpClose').onclick=()=>$('#helpOv').classList.add('hidden');openOv('#helpOv');};
   $('#helpOv').onclick=e=>{if(e.target.id==='helpOv')e.target.classList.add('hidden');};
   const LV=['끔','작게','보통'];
-  const sndLabel=()=>{if(!window.AUDIO)return;$('#bgmBtn').innerHTML='🎵<span class="bl"> 음악:</span> '+LV[AUDIO.get('bgm')];$('#sfxBtn').innerHTML='🔊<span class="bl"> 효과음:</span> '+LV[AUDIO.get('sfx')];};
+  const sndLabel=()=>{if(!window.AUDIO)return;const b=AUDIO.get('bgm'),f=AUDIO.get('sfx');
+    $('#bgmBtn').innerHTML=(b?'🎵':'🔇')+'<span class="bl"> 음악:</span><span class="lvl"> '+LV[b]+'</span>';$('#bgmBtn').title='음악: '+LV[b];$('#bgmBtn').classList.toggle('off',!b);
+    $('#sfxBtn').innerHTML=(f?'🔊':'🔈')+'<span class="bl"> 효과음:</span><span class="lvl"> '+LV[f]+'</span>';$('#sfxBtn').title='효과음: '+LV[f];$('#sfxBtn').classList.toggle('off',!f);};
   $('#bgmBtn').onclick=()=>{AUDIO.cycle('bgm');sndLabel();};
   $('#sfxBtn').onclick=()=>{AUDIO.cycle('sfx');sndLabel();SND('click');};
   sndLabel();MUS('title');
@@ -1615,7 +1762,7 @@ function init(){
   $('#speed').onchange=()=>{if(G)G.delay=+$('#speed').value;try{localStorage.setItem('wild-gunslingers-speed',$('#speed').value);}catch(e){}};
   $('#infoOv').onclick=e=>{if(e.target.id==='infoOv')hideInfo();};
   $('#myinfo').onclick=()=>{const m=G&&me();if(m)showInfo(m);};
-  addEventListener('keydown',e=>{if(e.key==='Escape'){hideInfo();$('#histOv').classList.add('hidden');}});
+  addEventListener('keydown',e=>{if(e.key==='Escape'){hideInfo();['#histOv','#achOv','#helpOv','#dexOv'].forEach(id=>$(id).classList.add('hidden'));}});
   $('#endBtn').onclick=()=>{const ts=tutStep();if(ts&&!ts.allowEnd){flash('❌ 말풍선의 안내를 먼저 따라 주세요.');return;}if(UI.mode==='play'&&UI.resolve)UI.resolve({type:'end'});};
   $('#cancelBtn').onclick=()=>{if(UI.mode==='target'){UI.mode='play';UI.sel=null;UI.targets=null;render();}};
   $('#hand').onclick=e=>{
