@@ -202,6 +202,19 @@ button.gray{background:linear-gradient(#a09080,#706050);box-shadow:inset 0 1px 0
 .hpl.dead img{filter:grayscale(1);opacity:.7}
 .hpl .role.inl{font-size:10.5px;padding:0 6px}
 @media (max-width:720px){.stiles{grid-template-columns:repeat(2,1fr)}.hsub{font-size:11px}}
+/* 자리 표시: 원, 거리 배지 */
+button,.card,.seat,#myinfo{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ring{position:absolute;border:2px dashed #f3dfb03a;border-radius:50%;pointer-events:none}
+.seat .dist{position:absolute;left:39px;top:62px;transform:translateX(-50%);z-index:1;min-width:24px;height:24px;padding:0 5px;border-radius:99px;display:flex;align-items:center;justify-content:center;font:800 12.5px/1 var(--f);background:#6b5a4a;color:#fff;border:2px solid #fff;box-shadow:0 2px 5px #0008}
+.dist.in{background:linear-gradient(#5cc04a,#2e8a2a)}
+.legend{margin-top:6px;font-size:11.5px;font-weight:400;color:#f3dfb0cc;display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap}
+.legend .dist{position:static;display:inline-flex;min-width:20px;height:18px;font-size:10.5px;padding:0 4px;border-radius:99px;align-items:center;justify-content:center;background:#6b5a4a;color:#fff;border:1.5px solid #fff;font-weight:800}
+.legend .dist.in{background:linear-gradient(#5cc04a,#2e8a2a)}
+.eqs i{font-style:normal}.eqs em{font-style:normal}.eqs u{text-decoration:none;font-size:.85em;opacity:.8;margin-left:1px}
+.eqs u::before{content:'('}.eqs u::after{content:')'}
+.role i{font-style:normal}.role em{font-style:normal}
+.meta .mm{display:none}
+#tinfo{display:none}
 /* 연출 */
 #fx{position:fixed;inset:0;pointer-events:none;z-index:45;overflow:hidden}
 .fx{position:fixed;left:0;top:0;will-change:transform,opacity}
@@ -237,54 +250,103 @@ button.gray{background:linear-gradient(#a09080,#706050);box-shadow:inset 0 1px 0
 @media (prefers-reduced-motion:reduce){.seat.targetable,.seat.hit,.seat.current,.card.new{animation:none}}
 @media (max-width:950px){#main{grid-template-columns:minmax(0,1fr)}#side{height:300px}}
 @media (max-width:720px){
- #table{height:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:14px 10px;border-width:8px;border-radius:22px}
- #table::before{border-radius:14px}
- .seat{position:static;transform:none;width:auto;padding:6px;gap:6px;font-size:11.5px}
- .seat .pt{width:40px;height:40px;border-width:2px}
- .seat .nm{font-size:13px}
- header h1{flex-basis:100%;font-size:22px}
- #main{padding:8px}
- #center{position:static;transform:none;grid-column:1/-1;order:-1}
- #center .piles{gap:12px}
- .pile{width:80px;height:112px}
- .pile.deck .dn{margin-top:30px;font-size:20px}
- .card.big{width:112px;height:156px;font-size:11px;padding:5px}
- .card.big .art{height:46px;font-size:30px;margin-top:14px}
- .card.big .cn{font-size:13px;margin-top:3px}
- .card.big .cd{font-size:10.5px}
- .card.huge{width:180px;height:252px}
- .card.huge .art{height:84px;font-size:54px}
- .card.huge .cn{font-size:19px}
- .card.huge .cd{font-size:13px}
- .card{flex-basis:112px;height:150px;font-size:11px;padding:5px}
+ header{gap:5px;padding:6px 8px}
+ header h1{font-size:19px;flex:1 1 auto}
+ header button{padding:7px 9px;font-size:12.5px}
+ header select{padding:4px 4px;font-size:12.5px}
+ .bl{display:none}
+ #main{padding:6px;gap:8px}
+ #tinfo{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;font-size:11px;font-weight:700;color:#f3dfb0;text-shadow:0 1px 3px #000;margin:-2px 0 -4px}
+ #tinfo .rnd,#tinfo .legend{margin:0;max-width:none}
+ #tinfo .lg-n{opacity:.75}
+ #center .lastp,#center .rnd,#center .legend{display:none}
+ #center{top:46%}
+ #table{height:clamp(330px,calc(100svh - var(--hh,56px) - 232px),540px);border-width:7px;border-radius:26px}
+ #table[data-n="6"] .seat,#table[data-n="7"] .seat{width:26%}
+ #table[data-n="6"] .seat .pt,#table[data-n="7"] .seat .pt{width:34px;height:34px}
+ #table::before{border-radius:19px}
+ .seat{width:30%;max-width:116px;flex-direction:column;align-items:center;text-align:center;padding:5px 4px 4px;gap:1px;font-size:11px;line-height:1.25;border-radius:12px}
+ .seat .pt{width:40px;height:40px;border-width:2px;align-self:center}
+ .seat .si{width:100%}
+ .seat .nm{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .role{float:none;position:absolute;left:3px;top:3px;margin:0;padding:1px 4px;font-size:10px;line-height:1.2}
+ .role em{display:none}
+ .seat .dist{left:auto;right:3px;top:3px;transform:none;min-width:22px;height:22px;font-size:12px}
+ .hp{font-size:11px;letter-spacing:0;line-height:1.15}
+ .eqs{line-height:1.1}
+ .eqs span{background:none;padding:0;margin:1px 1px 0 0;font-size:11px}
+ .eqs em,.eqs .none{display:none}
+ .meta{font-size:10.5px}
+ .meta .mf{display:none}.meta .mm{display:inline}
+ #center .piles{gap:6px}
+ .pile{width:40px;height:58px;border-width:3px;border-radius:7px}
+ .pile.deck .dn{margin-top:10px;font-size:13px}
+ .pile.deck>div:last-child{font-size:10px}
+ .cback{background:radial-gradient(circle at 50% 50%,#f3dfb0 0 6px,#b8402a 7px 10px,transparent 11px),repeating-linear-gradient(45deg,#7a2a1a 0 5px,#94361f 5px 10px)}
+ .pile.empty{font-size:10px;width:72px;height:100px}
+ .card.big{width:72px;height:100px;font-size:10px;padding:3px}
+ .card.big .art,.card.big .art.pic{height:54px;font-size:26px;margin-top:12px}
+ .card.big .su{font-size:10.5px;top:2px;left:5px}
+ .card.big .tg{display:none}
+ .card.big .cn{font-size:11px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .card.big .cd{display:none}
+ .lastp{font-size:10.5px;max-width:200px;margin:4px auto 0;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .rnd{font-size:10.5px;padding:0 8px;margin-top:3px}
+ .legend{font-size:10px;margin-top:4px;max-width:190px;margin-left:auto;margin-right:auto}
+ .card.huge{width:168px;height:236px;padding:7px 8px}
+ .card.huge .art,.card.huge .art.pic{height:110px;font-size:54px;margin-top:20px}
+ .card.huge .cn{font-size:18px;margin-top:6px}
+ .card.huge .cd{font-size:12.5px}
+ .fx-play,.fx-judge{padding:12px 16px}
+ .card{flex-basis:108px;height:150px;font-size:11px;padding:5px;scroll-snap-align:start}
  .card .art{height:42px;font-size:28px;margin-top:14px}
+ .card .art.pic{height:62px}
  .card .cn{font-size:12.5px;margin-top:3px}
- .card .cd{font-size:10.5px}
- header{gap:6px;padding:8px}
- header button{padding:7px 8px}
- #handArea{position:sticky;bottom:0;z-index:20;padding:6px 8px;box-shadow:0 -6px 16px #000a;background:var(--dk);border-radius:14px 14px 0 0}
- #hand{min-height:0;padding-top:14px}
- #bar{min-height:34px}
- #msg{font-size:13px}
+ .card .cd{font-size:10px;line-height:1.3}
+ #handArea{position:sticky;bottom:0;z-index:20;padding:5px 6px;box-shadow:0 -6px 16px #000a;background:var(--dk);border-radius:14px 14px 0 0}
+ #hand{min-height:0;padding-top:13px;padding-bottom:4px;gap:7px;scroll-snap-type:x proximity}
+ #bar{min-height:34px;gap:6px}
+ #bar button{padding:8px 12px}
+ #msg{font-size:12.5px;line-height:1.35}
  .info-pt{width:96px;height:96px}
  .fx-float{font-size:22px}
- .fx-banner{font-size:17px}
+ .fx-banner{font-size:16px;padding:6px 18px 6px 8px}
+ .fx-banner .pt{width:40px;height:40px}
+ #toasts{top:auto;bottom:220px;right:8px}
  #tutBox,#tutBox.low{top:6px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);max-height:30vh;overflow:auto;padding:8px 10px}
  #tutBox .opts{margin-top:6px}
 }
+@media (max-width:720px) and (max-height:760px){
+ .card{height:128px;flex-basis:100px}
+ .card .art.pic{height:50px;margin-top:13px}
+ .card .art{height:36px;font-size:24px}
+ .card .cn{font-size:12px;margin-top:2px}
+ .card .cd{font-size:9.5px;line-height:1.25}
+ #hand{padding-top:11px}
+ #bar{min-height:30px}
+ #bar button{padding:6px 10px}
+ #table{height:clamp(320px,calc(100svh - var(--hh,56px) - 218px),540px)}
+ .seat{padding:4px 3px 3px;font-size:10.5px}
+ .seat .pt,#table[data-n="6"] .seat .pt,#table[data-n="7"] .seat .pt{width:30px;height:30px}
+ .seat .nm{font-size:11.5px}
+ .hp{font-size:10px}
+ .seat .dist{min-width:20px;height:20px;font-size:11px}
+}
+@media (max-width:400px){#tinfo .lg-n{display:none}#tinfo{font-size:10.5px}}
 </style>
 </head>
 <body>
 <header>
   <h1>🤠 <span class="ttl">황야의 총잡이들</span></h1>
-  <label>속도 <select id="speed"><option value="2000">느림</option><option value="1200" selected>보통</option><option value="650">빠름</option><option value="200">매우 빠름</option></select></label>
+  <label><span class="bl">속도 </span><select id="speed" title="속도"><option value="2000">느림</option><option value="1200" selected>보통</option><option value="650">빠름</option><option value="200">매우 빠름</option></select></label>
   <button id="bgmBtn"></button><button id="sfxBtn"></button>
-  <button id="achBtn">🏆 업적</button>
-  <button id="histBtn">📊 전적</button>
-  <button id="helpBtn">📜 규칙</button>
-  <button id="newBtn">🔁 새 게임</button>
+  <button id="achBtn" title="업적">🏆<span class="bl"> 업적</span></button>
+  <button id="histBtn" title="전적">📊<span class="bl"> 전적</span></button>
+  <button id="helpBtn" title="규칙">📜<span class="bl"> 규칙</span></button>
+  <button id="newBtn" title="새 게임">🔁<span class="bl"> 새 게임</span></button>
 </header>
 <div id="main">
+  <div id="tinfo"></div>
   <div id="table"></div>
   <div id="side">
     <div id="myinfo"></div>
@@ -1178,7 +1240,13 @@ const FX={
   k(){return Math.max(.55,Math.min(1.8,(G?G.delay:1200)/1200));},
   rect(el){if(!el)return null;const r=el.getBoundingClientRect();if(!r.width)return null;return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height,top:r.top};},
   seat(p){return p?FX.rect(document.querySelector(`.seat[data-pid="${p.id}"]`)):null;},
-  center(){return FX.rect(document.querySelector('#center .piles'))||FX.rect($('#table'));},
+  center(){
+    if(innerWidth<=720){const hb=Math.max(0,document.querySelector('header').getBoundingClientRect().bottom),ha=$('#handArea').getBoundingClientRect().top,bot=Math.min(innerHeight,ha>hb+200?ha:innerHeight);return {x:innerWidth/2,y:(hb+bot)/2,w:innerWidth,h:bot-hb,top:hb};}
+    return FX.rect(document.querySelector('#center .piles'))||FX.rect($('#table'));},
+  fit(d,x,y){  // 상단 메뉴에 가리거나 화면 밖으로 나가지 않게
+    const hb=Math.max(0,document.querySelector('header').getBoundingClientRect().bottom)+6,hh=d.offsetHeight,ww=d.offsetWidth;
+    let ny=y;if(ny+hh/2>innerHeight-4)ny=innerHeight-4-hh/2;if(ny-hh/2<hb)ny=hb+hh/2;
+    const nx=Math.min(Math.max(x,ww/2+4),innerWidth-ww/2-4);d.style.left=nx+'px';d.style.top=ny+'px';return {x:nx,y:ny};},
   add(cls,html,x,y){const d=document.createElement('div');d.className='fx '+cls;if(html)d.innerHTML=html;d.style.left=x+'px';d.style.top=y+'px';$('#fx').appendChild(d);return d;},
   run(d,kf,ms,o={}){const a=d.animate(kf,{duration:ms,easing:o.easing||'ease-out',delay:o.delay||0,fill:'both'});a.onfinish=()=>d.remove();a.oncancel=()=>d.remove();return a;},
   clear(){if(!HEADLESS&&$('#fx'))$('#fx').innerHTML='';},
@@ -1245,20 +1313,20 @@ function fxDeath(p){
 }
 function fxBanner(p){
   if(!FX.ok())return;const M=FX.rect($('#table'));if(!M)return;const k=FX.k();
-  const small=innerWidth<=720,y=small?Math.max(90,M.top+60):M.y-(M.h*.21);
-  const d=FX.add('fx-banner',`${ptImg(p)}<span>${p.isHuman?'🤠 나의 턴!':p.name+'의 턴'}</span>`,M.x,y);
+  const small=innerWidth<=720,y=small?Math.max(0,document.querySelector('header').getBoundingClientRect().bottom)+44:M.y-(M.h*.21);
+  const d=FX.add('fx-banner',`${ptImg(p)}<span>${p.isHuman?'🤠 나의 턴!':p.name+'의 턴'}</span>`,small?innerWidth/2:M.x,y);FX.fit(d,small?innerWidth/2:M.x,y);
   FX.run(d,[{transform:C+' translateX(-160px) scale(.9)',opacity:0},{transform:C+' translateX(0) scale(1.06)',opacity:1,offset:.18},{transform:C+' scale(1)',opacity:1,offset:.75},{transform:C+' translateX(160px) scale(.95)',opacity:0}],1250*k,{easing:'cubic-bezier(.2,.8,.3,1)'});
 }
 async function fxPlayCard(p,c,t){
   if(FX.ok()){const k=FX.k(),A=FX.seat(p),M=FX.center();if(M){
-    const d=FX.add('fx-play',cardHTML(c,'huge')+`<div class="who">${p.name}${t?' ➜ '+t.name:''}</div>`,M.x,M.y);
-    const from=A?`translate(${A.x-M.x}px,${A.y-M.y}px) `:'';
+    const d=FX.add('fx-play',cardHTML(c,'huge')+`<div class="who">${p.name}${t?' ➜ '+t.name:''}</div>`,M.x,M.y),F=FX.fit(d,M.x,M.y);
+    const from=A?`translate(${A.x-F.x}px,${A.y-F.y}px) `:'';
     FX.run(d,[{transform:`${C} ${from}scale(.2) rotate(-14deg)`,opacity:0},{transform:`${C} scale(1.06) rotate(1deg)`,opacity:1,offset:.2},{transform:`${C} scale(1)`,opacity:1,offset:.28},{transform:`${C} scale(1)`,opacity:1,offset:.78},{transform:`${C} scale(.62) translateX(70px)`,opacity:0}],1700*k,{easing:'cubic-bezier(.2,.8,.3,1)'});}}
   await wait(G.delay*(p.isHuman?0.6:0.95));
 }
 function fxJudge(p,cs,ok,what){
   if(!FX.ok()||!cs.length)return;const M=FX.center();if(!M)return;const k=FX.k();
-  const d=FX.add('fx-judge',`<div class="who">🎴 ${p.name} · ${what} 판정</div><div class="cards">${cs.map(c=>`<div class="flip">${cardHTML(c,'big')}</div>`).join('')}</div><div class="stamp ${ok?'ok':'no'}">${ok?'성공!':'실패!'}</div>`,M.x,M.y);
+  const d=FX.add('fx-judge',`<div class="who">🎴 ${p.name} · ${what} 판정</div><div class="cards">${cs.map(c=>`<div class="flip">${cardHTML(c,'big')}</div>`).join('')}</div><div class="stamp ${ok?'ok':'no'}">${ok?'성공!':'실패!'}</div>`,M.x,M.y);FX.fit(d,M.x,M.y);
   FX.run(d,[{opacity:0,transform:C+' scale(.8)'},{opacity:1,transform:C+' scale(1)',offset:.1},{opacity:1,transform:C+' scale(1)',offset:.86},{opacity:0,transform:C+' scale(.96)'}],2000*k);
   d.querySelectorAll('.flip').forEach((f,i)=>f.animate([{transform:'rotateY(90deg)',filter:'brightness(.4)'},{transform:'rotateY(0)',filter:'none'}],{duration:420*k,delay:(200+i*160)*k,easing:'ease-out',fill:'backwards'}));
   d.querySelector('.stamp').animate([{transform:'rotate(-8deg) scale(2.6)',opacity:0},{transform:'rotate(-8deg) scale(1)',opacity:1}],{duration:300*k,delay:760*k,easing:'cubic-bezier(.3,1.5,.5,1)',fill:'backwards'});
@@ -1317,27 +1385,37 @@ function cardHTML(c,cls='',st=''){
   const d=DEF[c.k],tg=d.bad?'방해':d.eq?'장비':'';
   return `<div class="card ${cardKind(c.k)} ${cls}" data-id="${c.id}" data-k="${c.k}" title="${d.desc}"${st?` style="${st}"`:''}><span class="su ${isRed(c)?'red':''}">${sc(c)}</span>${tg?`<span class="tg">${tg}</span>`:''}${ARTS.card[c.k]?`<div class="art pic"><img class="cimg" src="${ARTS.card[c.k]}" alt="">${GUN_ART[c.k]?'':`<span class="ico">${d.icon}</span>`}</div>`:`<div class="art">${GUN_ART[c.k]&&!HEADLESS?`<img src="${gunUrl(c.k)}" alt="">`:`<span>${d.icon}</span>`}</div>`}<div class="cn">${d.name}</div><div class="cd">${d.desc}</div></div>`;
 }
+const LEGEND=`<div class="legend"><b class="dist in">2</b> 내가 쏠 수 있음 <b class="dist">⚠3</b> 나를 쏠 수 있음 <span class="lg-n">(숫자 = 나와의 거리)</span></div>`;
 function renderTable(){
   const m=me(),n=G.players.length;
   const top=G.discard[G.discard.length-1];
-  let html=`<div id="center"><div class="piles"><div class="pile deck cback"><div class="dn">${G.deck.length}</div><div>덱</div></div>${top?cardHTML(top,'big'):'<div class="pile empty">버린 더미</div>'}</div><div class="lastp">${G.lastPlay||''}</div><div class="rnd">라운드 ${G.round}</div></div>`;
+  const mob=innerWidth<=720,rx=mob?34:40,ry=mob?38:38;
+  const mA=m&&m.alive&&!G.over;
+  let html=`<div class="ring" style="left:${50-rx}%;top:${50-ry}%;width:${2*rx}%;height:${2*ry}%"></div><div id="center"><div class="piles"><div class="pile deck cback"><div class="dn">${G.deck.length}</div><div>덱</div></div>${top?cardHTML(top,'big'):'<div class="pile empty">버린 더미</div>'}</div><div class="lastp">${G.lastPlay||''}</div><div class="rnd">라운드 ${G.round} · 덱 ${G.deck.length}장</div>${mA?LEGEND:''}</div>`;
+  $('#tinfo').innerHTML=`<span class="rnd">라운드 ${G.round} · 덱 ${G.deck.length}장</span>${mA?LEGEND:''}`;
   G.players.forEach((p,i)=>{
-    const a=(90+i*360/n)*Math.PI/180,x=50+40*Math.cos(a),y=50+38*Math.sin(a);
+    const a=(90+i*360/n)*Math.PI/180,x=50+rx*Math.cos(a),y=50+ry*Math.sin(a);
     const showRole=p.role==='sheriff'||!p.alive||p.isHuman||G.over||G.opts.watch;
     const cls=['seat'];
     if(p===G.current)cls.push('current');if(!p.alive)cls.push('dead');if(p.isHuman)cls.push('me');
     if(UI.mode==='target'&&UI.targets){if(UI.targets.includes(p))cls.push('targetable');else if(p.alive&&!p.isHuman)cls.push('outrange');}
     if(G.hitId===p.id)cls.push('hit');
-    const eq=Object.values(p.eq).map(c=>`<span title="${DEF[c.k].desc}">${DEF[c.k].icon}${cn(c)}${DEF[c.k].range?'('+DEF[c.k].range+')':''}</span>`).join('')+(p.jail?'<span class="bad">⛓️감옥</span>':'')+(p.keg?'<span class="bad">🛢️화약통</span>':'');
+    const eq=Object.values(p.eq).map(c=>`<span title="${cn(c)}: ${DEF[c.k].desc}"><i>${DEF[c.k].icon}</i><em>${cn(c)}</em>${DEF[c.k].range?'<u>'+DEF[c.k].range+'</u>':''}</span>`).join('')+(p.jail?'<span class="bad" title="감옥"><i>⛓️</i><em>감옥</em></span>':'')+(p.keg?'<span class="bad" title="화약통"><i>🛢️</i><em>화약통</em></span>':'');
     const hp=p.alive?'❤'.repeat(Math.max(0,p.hp))+'♡'.repeat(Math.max(0,p.maxHp-p.hp)):'☠️';
-    const dTxt=m&&m.alive&&p!==m&&p.alive?` · 거리 ${dist(m,p)}`:'';
-    html+=`<div class="${cls.join(' ')}" data-pid="${p.id}" style="left:${x}%;top:${y}%${G.hitId===p.id?`;--hd:-${Math.round(performance.now()-G.hitAt)}ms`:''}" title="${p.char.name}: ${p.char.ab} (눌러서 자세히 보기)">${ptImg(p)}<div class="si">
-      <span class="role ${showRole?p.role:''}">${showRole?ROLE_NAME[p.role]:'?'}</span>
+    const dd=mA&&p!==m&&p.alive?dist(m,p):null,canHit=dd!=null&&dd<=range(m),hitsMe=dd!=null&&dist(p,m)<=range(p);
+    const dB=dd!=null?`<span class="dist${canHit?' in':''}" title="나와의 거리 ${dd}${canHit?' · 내가 쏠 수 있음':' · 내 사거리 밖'}${hitsMe?' · 이 사람은 나를 쏠 수 있음':''}">${hitsMe?'⚠':''}${dd}</span>`:'';
+    html+=`<div class="${cls.join(' ')}" data-pid="${p.id}" style="left:${x}%;top:${y}%${G.hitId===p.id?`;--hd:-${Math.round(performance.now()-G.hitAt)}ms`:''}" title="${p.char.name}: ${p.char.ab} (눌러서 자세히 보기)">${ptImg(p)}${dB}<div class="si">
+      <span class="role ${showRole?p.role:''}">${showRole?`<i>${ROLE_NAME[p.role].split(' ')[0]}</i><em> ${ROLE_NAME[p.role].split(' ')[1]}</em>`:'?'}</span>
       <div class="nm">${p.name}</div>
-      <div class="hp">${hp}</div><div class="eqs">${eq||'<span>장비 없음</span>'}</div>
-      <div class="meta">손패 ${p.hand.length} · 사거리 ${range(p)}${dTxt}</div></div></div>`;
+      <div class="hp">${hp}</div><div class="eqs">${eq||'<span class="none">장비 없음</span>'}</div>
+      <div class="meta"><span class="mf">손패 ${p.hand.length} · 사거리 ${range(p)}</span><span class="mm">🃏${p.hand.length} 🎯${range(p)}</span></div></div></div>`;
   });
-  const tb=$('#table'),now=performance.now();tb.innerHTML=html;tb.style.setProperty('--ph1',-(now%1600)+'ms');tb.style.setProperty('--ph2',-(now%800)+'ms');
+  const tb=$('#table'),now=performance.now();tb.dataset.n=n;tb.innerHTML=html;
+  if(mob){const W=tb.clientWidth,H=tb.clientHeight,ss=[...tb.querySelectorAll('.seat')];let sw=0,sh=0;
+    ss.forEach(s=>{sw=Math.max(sw,s.offsetWidth);sh=Math.max(sh,s.offsetHeight);});
+    const RX=50-(sw/2+5)/W*100,RY=50-(sh/2+5)/H*100;
+    ss.forEach((s,i)=>{const a=(90+i*360/n)*Math.PI/180;s.style.left=(50+RX*Math.cos(a))+'%';s.style.top=(50+RY*Math.sin(a))+'%';});
+    const rg=tb.querySelector('.ring');Object.assign(rg.style,{left:(50-RX)+'%',top:(50-RY)+'%',width:2*RX+'%',height:2*RY+'%'});}tb.style.setProperty('--ph1',-(now%1600)+'ms');tb.style.setProperty('--ph2',-(now%800)+'ms');
 }
 function renderHand(){
   const m=me(),h=$('#hand');
@@ -1524,12 +1602,12 @@ function init(){
     if(!b.dataset.sure){b.dataset.sure=1;b.textContent='정말 끝낼까요?';setTimeout(()=>{delete b.dataset.sure;b.textContent='튜토리얼 끝내기';},3000);return;}
     delete b.dataset.sure;b.textContent='튜토리얼 끝내기';if(G)tutFinish();};
   const setHH=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');
-  setHH();addEventListener('resize',setHH);
+  setHH();let rsz=0;addEventListener('resize',()=>{setHH();clearTimeout(rsz);rsz=setTimeout(()=>{if(G)render();},120);});
   $('#newBtn').onclick=showStart;
   $('#helpBtn').onclick=$('#helpBtn2').onclick=()=>{$('#helpBox').innerHTML=helpHTML();$('#helpClose').onclick=()=>$('#helpOv').classList.add('hidden');$('#helpOv').classList.remove('hidden');};
   $('#helpOv').onclick=e=>{if(e.target.id==='helpOv')e.target.classList.add('hidden');};
   const LV=['끔','작게','보통'];
-  const sndLabel=()=>{if(!window.AUDIO)return;$('#bgmBtn').textContent='🎵 음악: '+LV[AUDIO.get('bgm')];$('#sfxBtn').textContent='🔊 효과음: '+LV[AUDIO.get('sfx')];};
+  const sndLabel=()=>{if(!window.AUDIO)return;$('#bgmBtn').innerHTML='🎵<span class="bl"> 음악:</span> '+LV[AUDIO.get('bgm')];$('#sfxBtn').innerHTML='🔊<span class="bl"> 효과음:</span> '+LV[AUDIO.get('sfx')];};
   $('#bgmBtn').onclick=()=>{AUDIO.cycle('bgm');sndLabel();};
   $('#sfxBtn').onclick=()=>{AUDIO.cycle('sfx');sndLabel();SND('click');};
   sndLabel();MUS('title');
