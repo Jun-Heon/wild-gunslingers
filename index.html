@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>황야의 총잡이들</title>
+<title>전주의 무법자들</title>
 <meta name="claude:search" content="서부 테마의 숨겨진 역할 카드 결투 게임으로, 혼자서 컴퓨터 플레이어 3~6명과 대전합니다. 보안관, 부관, 무법자, 배신자 역할과 거리·사거리, 사격과 엄폐 카드로 진행되며 원형 테이블에 모래색 카드가 놓인 화면입니다. 히든 롤 서부극 카드게임 장르입니다.">
 <style>
 :root{--th:clamp(500px,calc(100vh - 340px),640px);--ink:#2b1a0c;--sand:#f3dfb0;--red:#d0402e;--gold:#f2b632;--green:#4caf50;--brown:#5c3a1e;--dk:#1c1009;--paper:#f7ead0;--paper2:#e6cf9e;--f:'Pretendard','Malgun Gothic','맑은 고딕','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;--ph1:0ms;--ph2:0ms}
@@ -582,7 +582,7 @@ button,.card,.seat,#myinfo{touch-action:manipulation;-webkit-tap-highlight-color
 </head>
 <body>
 <header>
-  <h1><span class="em"><img class="emb" alt=""> </span><span class="ttl">황야의 총잡이들</span></h1>
+  <h1><span class="em"><img class="emb" alt=""> </span><span class="ttl">전주의 무법자들</span></h1>
   <label><span class="bl">속도 </span><select id="speed" title="속도"><option value="2000">느림</option><option value="1200" selected>보통</option><option value="650">빠름</option><option value="200">매우 빠름</option></select></label>
   <button id="bgmBtn"></button><button id="sfxBtn"></button>
   <button id="achBtn" class="dk" title="업적">🏆<span class="bl"> 업적</span></button>
@@ -606,7 +606,7 @@ button,.card,.seat,#myinfo{touch-action:manipulation;-webkit-tap-highlight-color
 
 <div id="startOv" class="overlay">
   <div class="box mbox">
-    <div class="mlogo"><img class="emb" alt=""><span class="ttl">황야의 총잡이들</span></div>
+    <div class="mlogo"><img class="emb" alt=""><span class="ttl">전주의 무법자들</span></div>
     <div class="msub">숨겨진 역할 서부 카드 결투</div>
     <div class="poster" id="poster"></div>
     <p class="mdesc">총잡이들이 모래 먼지 날리는 마을에서 맞붙습니다. 누가 아군이고 누가 적인지, 행동을 보고 추리하세요!</p>
@@ -980,7 +980,7 @@ function noteHostile(src,t){
   else if(G.hostile[t.id]<0)G.hostile[src.id]+=1;
 }
 async function damage(t,n,src){
-  t.hp-=n;if(t.isHuman)G.stat.dmg+=n;G.ps[t.id].dt+=n;if(src&&src!==t)G.ps[src.id].dd+=n;
+  t.hp-=n;if(t.isHuman){G.stat.dmg+=n;if(t.hp===1)G.stat.low=1;}G.ps[t.id].dt+=n;if(src&&src!==t)G.ps[src.id].dd+=n;
   log(`💢 ${t.name} 피해 ${n} (체력 ${Math.max(0,t.hp)}/${t.maxHp})`,'d');
   SND('hurt');fxHit(t,n);seatMotion(t,'hit');G.hitId=t.id;G.hitAt=HEADLESS?0:performance.now();setTimeout(()=>{if(G)G.hitId=null;},600);fxFloat(t,'-'+n,'dmg');fxShake(n>=3?16:7);if(t.isHuman)fxScreen('#c00000',500,.28);
   for(let k=0;k<n;k++){
@@ -1004,8 +1004,8 @@ async function kill(t,killer){
   if(owen&&cards.length){owen.hand.push(...cards);log(`${owen.name}: [장의사] 카드 ${cards.length}장을 챙깁니다.`,'g');}
   else G.discard.push(...cards);
   if(killer&&killer.isHuman&&killer!==t){
-    G.stat.kills++;achGet('kill1');if(G.stat.kills>=3)achGet('kills3');
-    if(G.sprayBy===killer&&++G.stat.sprayKills>=2)achGet('spray2');
+    G.stat.kills++;achGet('kill1');if(G.stat.kills>=3)achGet('kills3');if(G.stat.kills>=4)achGet('kills4');
+    if(G.sprayBy===killer&&++G.stat.sprayKills>=2){achGet('spray2');if(G.stat.sprayKills>=3)achGet('spray3');}
   }
   if(killer&&killer!==t){
     G.ps[killer.id].k++;
@@ -1016,7 +1016,7 @@ async function kill(t,killer){
   await wait(G.delay*1.1);
   checkWin();
   if(killer&&killer.alive&&killer!==t){
-    if(t.role==='outlaw'){SND('coin');fxBurst(killer,'💰');fxDraw(killer,3);fxFloat(killer,'현상금 +3장','info');if(killer.isHuman)achGet('bounty');drawCards(killer,3);log(`💰 ${killer.name}: 무법자 현상금! 카드 3장.`,'g');}
+    if(t.role==='outlaw'){SND('coin');fxBurst(killer,'💰');fxDraw(killer,3);fxFloat(killer,'현상금 +3장','info');if(killer.isHuman){achGet('bounty');if((G.stat.bounty=(G.stat.bounty||0)+1)>=3)achGet('bounty3');}drawCards(killer,3);log(`💰 ${killer.name}: 무법자 현상금! 카드 3장.`,'g');}
     if(t.role==='deputy'&&killer.role==='sheriff'){
       G.discard.push(...killer.hand,...Object.values(killer.eq));killer.hand=[];killer.eq={};fxFloat(killer,'모두 잃음!','dmg');
       log(`😱 보안관이 부관을 쏘았습니다! 손패와 장비를 모두 잃습니다.`,'k');
@@ -1044,7 +1044,7 @@ async function tryDodge(t,needed,src){
       if(t.isHuman)await tutHook('dodged',t);
     }else if(t.isHuman&&rem>0)log(`${t.name}: 막을 엄폐가 부족합니다…`);
   }
-  if(got>=needed){G.ps[t.id].d++;seatDodge(t,src);fxEmote(t,rnd(['😎','😏']),300*FX.k());if(t.isHuman){G.stat.dodges++;achGet('dodge1');if(G.stat.dodges>=8)achGet('dodge8');}if(t.char.id==='lia'){fxDraw(t,1);drawCards(t,1);log(`${t.name}: [사막여우] 1장을 뽑습니다.`,'g');}return true;}
+  if(got>=needed){G.ps[t.id].d++;seatDodge(t,src);fxEmote(t,rnd(['😎','😏']),300*FX.k());if(t.isHuman){G.stat.dodges++;achGet('dodge1');if(G.stat.dodges>=8)achGet('dodge8');if(G.stat.dodges>=12)achGet('dodge12');}if(t.char.id==='lia'){fxDraw(t,1);drawCards(t,1);log(`${t.name}: [사막여우] 1장을 뽑습니다.`,'g');}return true;}
   return false;
 }
 async function resolveShot(p,t){
@@ -1110,7 +1110,7 @@ async function playCard(p,c,t){
       fxDuel(p,t);await wait(G.delay*1.6);
       while(true){
         const ok=await discardShot(a,{title:'⚔️ 결투!',text:`${b.name}와(과) 결투 중입니다. 사격을 버려 버틸까요?`});
-        if(!ok){if(b.isHuman)achGet('duel_win');await damage(a,1,b);break;}
+        if(!ok){if(b.isHuman){achGet('duel_win');if((G.stat.duels=(G.stat.duels||0)+1)>=3)achGet('duel3');}await damage(a,1,b);break;}
         fxShot(a,b);SND('gun');await wait(G.delay*0.5);[a,b]=[b,a];
       }break;}
     case 'pickpocket':case 'disarm':{G.discard.push(c);
@@ -1334,12 +1334,32 @@ const ACH=[
   {id:'dodge8',tier:2,name:'유령',desc:'한 게임에서 공격을 8번 막아내기'},
   {id:'fast5',tier:2,name:'번개 같은 승부',desc:'5라운드 안에 승리하기'},
   {id:'wins30',tier:2,name:'황야의 전설',desc:'누적 30승 달성',goal:30},
+  {id:'kills4',tier:2,name:'학살자',desc:'한 게임에서 4명 쓰러뜨리기'},
+  {id:'bounty3',tier:2,name:'현상금 왕',desc:'한 게임에서 무법자 3명 쓰러뜨리기'},
+  {id:'spray3',tier:2,name:'피의 비',desc:'난사 한 장으로 3명 이상 쓰러뜨리기'},
+  {id:'duel3',tier:2,name:'결투의 달인',desc:'한 게임에서 결투 3번 이기기'},
+  {id:'dodge12',tier:2,name:'불가촉',desc:'한 게임에서 공격을 12번 막아내기'},
+  {id:'shots12',tier:2,name:'방아쇠 중독',desc:'한 게임에서 사격 카드 12장 쓰기'},
+  {id:'dealt10',tier:2,name:'파괴자',desc:'한 게임에서 피해 10 이상 주기'},
+  {id:'iron_sheriff',tier:2,name:'철옹성',desc:'보안관으로 피해를 한 번도 받지 않고 승리하기'},
+  {id:'outlaw_last',tier:2,name:'마지막 무법자',desc:'다른 무법자가 모두 쓰러진 채 무법자로 승리하기'},
+  {id:'perfect_ren',tier:2,name:'완벽한 배신',desc:'체력이 가득 찬 채 배신자로 승리하기'},
+  {id:'chaos7',tier:2,name:'혼돈의 지배자',desc:'7인 게임에서 배신자로 승리하기'},
+  {id:'fast3',tier:2,name:'총알보다 빠르게',desc:'3라운드 안에 승리하기'},
+  {id:'undying',tier:2,name:'불사신',desc:'한 게임에서 피해 6 이상 받고도 살아남아 승리하기'},
+  {id:'comeback',tier:2,name:'기사회생',desc:'체력 1까지 몰렸다가 체력을 가득 채우고 승리하기'},
+  {id:'pacifist',tier:2,name:'평화주의자',desc:'사격도 처치도 하지 않고 승리하기'},
+  {id:'lone_survivor',tier:2,name:'최후의 결전',desc:'보안관으로 혼자 살아남아 승리하기'},
+  {id:'deputy_ace',tier:2,name:'그림자 부관',desc:'부관으로 3명 이상 쓰러뜨리고 승리하기'},
+  {id:'streak5',tier:2,name:'연승 행진',desc:'5연승 하기',goal:5},
+  {id:'all_chars',tier:2,name:'전 캐릭터 정복',desc:'13명 모든 캐릭터로 한 번씩 승리하기',goal:13},
+  {id:'wins100',tier:2,name:'살아 있는 전설',desc:'누적 100승 달성',goal:100},
 ];
 const TIER=['🟢 쉬움','🟡 중간','🔴 어려움'],ACH_KEY='wild-gunslingers-ach';
-const ACHS={got:{},wins:0,roles:[]};
+const ACHS={got:{},wins:0,roles:[],chars:[],streak:0};
 try{if(!HEADLESS)Object.assign(ACHS,JSON.parse(localStorage.getItem(ACH_KEY)||'{}'));}catch(e){}
 function achSave(){if(HEADLESS)return;try{localStorage.setItem(ACH_KEY,JSON.stringify(ACHS));}catch(e){}}
-function achProgress(a){if(a.id==='all_roles')return ACHS.roles.length;if(a.goal)return ACHS.wins;return null;}
+function achProgress(a){if(a.id==='all_roles')return ACHS.roles.length;if(a.id==='all_chars')return ACHS.chars.length;if(a.id==='streak5')return ACHS.streak;if(a.goal)return ACHS.wins;return null;}
 function achGet(id){
   if(!G||G.opts.watch||ACHS.got[id])return;
   ACHS.got[id]=Date.now();G.newAch.push(id);achSave();
@@ -1353,9 +1373,20 @@ function achGet(id){
 function achEndGame(w){
   const m=G.players.find(p=>p.isHuman);if(!m||G.opts.watch)return;
   achGet('game1');
-  const team=m.role==='sheriff'||m.role==='deputy'?'law':m.role;
+  const team=m.role==='sheriff'||m.role==='deputy'?'law':m.role,mst=G.ps[m.id];
+  if(mst.s>=12)achGet('shots12');if(mst.dd>=10)achGet('dealt10');
+  ACHS.streak=w===team?ACHS.streak+1:0;achSave();
   if(w!==team)return;
-  ACHS.wins++;if(!ACHS.roles.includes(m.role))ACHS.roles.push(m.role);achSave();
+  ACHS.wins++;if(!ACHS.roles.includes(m.role))ACHS.roles.push(m.role);if(!ACHS.chars.includes(m.char.id))ACHS.chars.push(m.char.id);achSave();
+  if(ACHS.streak>=5)achGet('streak5');if(ACHS.chars.length>=13)achGet('all_chars');if(ACHS.wins>=100)achGet('wins100');
+  if(G.round<=3)achGet('fast3');
+  if(m.alive&&G.stat.dmg>=6)achGet('undying');
+  if(m.alive&&G.stat.low&&m.hp>=m.maxHp)achGet('comeback');
+  if(mst.s===0&&mst.k===0)achGet('pacifist');
+  if(m.role==='sheriff'){if(G.stat.dmg===0)achGet('iron_sheriff');if(alive().length===1)achGet('lone_survivor');}
+  if(m.role==='outlaw'&&G.players.filter(p=>p.role==='outlaw'&&p!==m).every(p=>!p.alive))achGet('outlaw_last');
+  if(m.role==='renegade'){if(m.hp>=m.maxHp)achGet('perfect_ren');if(G.players.length===7)achGet('chaos7');}
+  if(m.role==='deputy'&&mst.k>=3)achGet('deputy_ace');
   achGet('win1');achGet('win_'+m.role);
   if(m.alive&&m.hp===1)achGet('clutch');
   if(G.players.length===7)achGet('big7');
@@ -2124,7 +2155,7 @@ function startGame(tut){
   $('#tutBox').classList.add('hidden');FX.clear();hideInfo();
   $('#startOv').classList.add('hidden');$('#endOv').classList.add('hidden');$('#askOv').classList.add('hidden');
   const m=me();
-  log('🌵 황야의 총잡이들 — 결투가 시작됩니다!','t');
+  log('🌵 전주의 무법자들 — 결투가 시작됩니다!','t');
   if(m)log(`당신의 역할은 ${ROLE_NAME[m.role]}입니다. ${ROLE_GOAL[m.role]}`,'g');
   log('🔍 캐릭터 자리를 누르면 능력과 상태를 자세히 볼 수 있어요.');
   MUS(alive().length<=3?'showdown':'saloon');SND('start');
